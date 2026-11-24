@@ -6,7 +6,7 @@ import type { PricePoint, PriceRange } from '../hooks/usePriceHistory';
 import { formatMoney } from '../lib/money';
 import { ChartErrorBoundary } from './ChartErrorBoundary';
 
-const Chart = lazy(() => import('react-apexcharts'));
+const Chart = lazy(() => import('./AreaChart'));
 
 type PriceHistoryProps = {
   id: string;
@@ -54,27 +54,30 @@ function ChartLoadFailure() {
 export function PriceHistory({ id, data, loading, error, range, onRangeChange, currency }: PriceHistoryProps) {
   const reduceMotion = useReducedMotion();
 
+  const points = useMemo(() => [...data].sort((a, b) => a.time - b.time), [data]);
+  const change = points.length >= 2 ? Math.round((points[points.length - 1].price - points[0].price) * 100) / 100 : null;
+
   return (
     <motion.div
       id={id}
-      className="overflow-hidden px-[22px] pb-[18px]"
+      className="overflow-hidden px-4 pb-2"
       initial={reduceMotion ? false : { height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
       transition={reduceMotion ? { duration: 0 } : undefined}
     >
-      <div className="flex items-center justify-between border-t border-white/10 pt-[22px]">
+      <div className="flex items-center justify-between border-t border-white/20 pt-3">
         <div className="flex flex-col gap-1">
           <span className="text-[0.65rem] tracking-[0.1em] text-muted uppercase">{rangeDescriptions[range]}</span>
-          <strong className="text-sm">Price movement</strong>
+          <strong className="text-sm">Menu price history</strong>
         </div>
-        <div className="flex rounded-lg border border-white/10 bg-black/10 p-0.5" aria-label="Price history range">
+        <div className="flex rounded-full border border-white/10 bg-black/10 p-0.5" aria-label="Price history range">
           {ranges.map((option) => (
             <button
               key={option.value}
               type="button"
               onClick={() => onRangeChange(option.value)}
-              className={`rounded-md px-1.5 py-1 text-[0.6rem] font-bold tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-lime ${range === option.value ? 'bg-lime text-ink' : 'text-muted hover:text-white'}`}
+              className={`rounded-full px-2 py-1 text-[0.6rem] font-bold tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-lime ${range === option.value ? 'bg-[#dce69f] text-ink' : 'text-muted hover:text-white'}`}
               aria-pressed={range === option.value}
             >
               {option.label}
@@ -82,7 +85,12 @@ export function PriceHistory({ id, data, loading, error, range, onRangeChange, c
           ))}
         </div>
       </div>
-      <div className="h-[220px] overflow-hidden">
+      {change !== null && (
+        <p className="mt-2 text-xs text-[#ead3aa]">
+          {change === 0 ? 'Price unchanged' : `${change > 0 ? '+' : '−'}${formatMoney(Math.abs(change), currency)} over this period`}
+        </p>
+      )}
+      <div className="h-[150px] overflow-hidden">
         {loading && <Message role="status">Loading price history…</Message>}
         {error && <Message error>Price history is unavailable right now.</Message>}
         {!loading && !error && data.length === 0 && <Message>No price changes recorded in this period.</Message>}
@@ -91,7 +99,7 @@ export function PriceHistory({ id, data, loading, error, range, onRangeChange, c
             resetKey={`${range}:${data.length}`}
             fallback={<ChartLoadFailure />}
           >
-            <PriceChart data={data} range={range} currency={currency} />
+            <PriceChart data={points} range={range} currency={currency} />
           </ChartErrorBoundary>
         )}
       </div>
@@ -104,16 +112,16 @@ function PriceChart({ data, range, currency }: { data: PricePoint[]; range: Pric
     chart: {
       type: 'area',
       background: 'transparent',
-      fontFamily: 'DM Sans, system-ui, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
       toolbar: { show: false },
       zoom: { enabled: false },
       animations: { enabled: true, speed: 450 },
     },
-    colors: ['#d9ff4f'],
+    colors: ['#dce99e'],
     dataLabels: { enabled: false },
     fill: { type: 'gradient', gradient: { opacityFrom: 0.32, opacityTo: 0.02, stops: [0, 100] } },
     grid: { borderColor: 'rgba(255,255,255,0.08)', strokeDashArray: 4 },
-    stroke: { curve: 'smooth', width: 3 },
+    stroke: { curve: 'stepline', width: 2 },
     xaxis: {
       type: 'datetime',
       axisBorder: { show: false },
@@ -122,7 +130,7 @@ function PriceChart({ data, range, currency }: { data: PricePoint[]; range: Pric
     },
     yaxis: {
       min: Math.floor(Math.min(...data.map((point) => point.price))),
-      tickAmount: 4,
+      tickAmount: 2,
       labels: { style: { colors: '#91a198' }, formatter: value => formatMoney(value, currency) },
     },
     tooltip: {
@@ -140,12 +148,12 @@ function PriceChart({ data, range, currency }: { data: PricePoint[]; range: Pric
 
   const series = useMemo<ApexAxisChartSeries>(() => [{
     name: 'Price',
-    data: data.map((point) => [point.time, point.price] as [number, number]).sort((a, b) => a[0] - b[0]),
+    data: data.map((point) => [point.time, point.price] as [number, number]),
   }], [data]);
 
   return (
     <Suspense fallback={<Message>Preparing chart…</Message>}>
-      <Chart options={options} series={series} type="area" height={220} />
+      <Chart options={options} series={series} type="area" height={150} />
     </Suspense>
   );
 }

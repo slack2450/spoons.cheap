@@ -1,4 +1,5 @@
 export type Address = {
+  location?: { latitude: number; longitude: number } | null
   town?: string | null | undefined
   county?: string | null | undefined
   country?: { name: string, code: string } | undefined
