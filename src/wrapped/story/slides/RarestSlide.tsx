@@ -81,22 +81,22 @@ export function RarestSlide({ runId, pub, rarest, totalPubs, iconicDrinks, drink
           </article>
         </div>
       </div>
-      <div className="ws-scarcity-tray" onPointerDown={stop} onPointerUp={stop}
-        onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop} onClick={stop}>
+      <div className="ws-scarcity-tray">
         {runnersUp.length > 0 && <p className="ws-tray-label">Also rare behind the bar</p>}
         {runnersUp.map((item, index) => {
           const tierLabel = item.pubs === 1 ? '1 of 1' : item.pubs <= 10 ? 'Ultra Rare' : item.pubs <= 80 ? 'Rare' : 'Uncommon';
-          return <button key={item.name} type="button" className="ws-tray-row" data-tier={tierLabel}
-            aria-haspopup="dialog" onClick={() => { track('ledger_opened', { run_id: runId, ...pubProps(pub), trigger: 'runner_up' }); setDeckOpen(true); }}>
+          return <div key={item.name} className="ws-tray-row" data-tier={tierLabel}>
             <span className="ws-tray-rank">#0{index + 2}</span>
             <span className="ws-tray-emblem"><RarestDrinkEngraving category={classifyRarestDrink(item.name)} /></span>
             <strong>{item.name.replace(/—/g, '–')}</strong>
             <span className="ws-tray-stats"><b>{tierLabel}</b><span>{item.pubs}/{totalPubs}</span>
               <span className="ledger-bar" aria-hidden="true"><i style={{ width: item.pubs / totalPubs * 100 + '%' }} /></span>
             </span>
-          </button>;
+          </div>;
         })}
-        <button type="button" className="ws-menu-trigger" aria-haspopup="dialog" onClick={() => { track('ledger_opened', { run_id: runId, ...pubProps(pub), trigger: 'explore_button' }); setDeckOpen(true); }}>
+        <button type="button" className="ws-menu-trigger" aria-haspopup="dialog"
+          onPointerDown={stop} onPointerUp={stop} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}
+          onClick={event => { stop(event); track('ledger_opened', { run_id: runId, ...pubProps(pub), trigger: 'explore_button' }); setDeckOpen(true); }}>
           Explore all drinks on the menu <span aria-hidden="true">↗</span>
         </button>
       </div>
