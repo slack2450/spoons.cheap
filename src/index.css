@@ -1,7 +1,10 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../src");
+@source "../index.html";
 
 @theme {
-  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-brand: 'Pacifico', cursive;
   --color-forest: #10251d;
   --color-ink: #17231d;
@@ -64,12 +67,8 @@ body.landing-page #root {
 body.ios-landing-page {
   position: relative;
   width: 100%;
-  height: 140vh;
-  height: 140dvh;
-  min-height: 140vh;
-  min-height: 140dvh;
-  overflow: visible;
-  overscroll-behavior: auto;
+  height: 100dvh;
+  overflow: clip;
 }
 
 body.ios-landing-page::before {
@@ -120,7 +119,44 @@ button { -webkit-tap-highlight-color: transparent; }
   76% { transform: scale(1.14); }
 }
 
+@keyframes carpet-drift {
+  from { background-position: 0px 0px; }
+  to { background-position: var(--carpet-w, 200px) var(--carpet-h, 200px); }
+}
+
+.carpet-drift {
+  animation: carpet-drift 28s linear infinite;
+  will-change: background-position;
+}
+
+@keyframes xmas-snow-fall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 14px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 106vh, 0);
+  }
+}
+
+@keyframes xmas-bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+.xmas-flake {
+  animation: xmas-snow-fall linear infinite;
+  will-change: transform;
+}
+
+.xmas-bulb {
+  animation: xmas-bulb-twinkle 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

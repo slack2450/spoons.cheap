@@ -1,3 +1,4 @@
+import { isCoordinates } from '../lib/distance';
 import type { Drink, DrinksResult, DrinksUnavailableReason, Venue } from './types';
 import { requestJson } from './request';
 
@@ -43,6 +44,7 @@ export function parseVenue(value: unknown): Venue {
     name: string(raw.name, 'venue name'),
     venueRef: number(raw.venueRef, 'venue reference'),
     address: {
+      ...(address.location !== undefined && { location: isCoordinates(address.location) ? address.location : null }),
       town: address.town === null || address.town === undefined ? address.town : string(address.town, 'town'),
       county: address.county === null || address.county === undefined ? address.county : string(address.county, 'county'),
       country: country ? { name: string(country.name, 'country name'), code: string(country.code, 'country code') } : undefined,
@@ -87,6 +89,69 @@ export async function loadVenues(signal?: AbortSignal): Promise<Venue[]> {
   return payload.map(parseVenue);
 }
 
+const DRINKS_CACHE_TTL_MS = 5 * 60 * 1000;
+const drinksCache = new Map<number, { result: DrinksResult; expiresAt: number }>();
+const inFlightDrinks = new Map<number, Promise<DrinksResult>>();
+
+function fetchDrinksFresh(venueRef: number): Promise<DrinksResult> {
+  const existing = inFlightDrinks.get(venueRef);
+  if (existing) return existing;
+
+  const promise = get(`/v2/drinks/${venueRef}`)
+    .then((payload) => {
+      const result = parseDrinksResult(payload);
+      if (result.status === 'available' && !result.partial) {
+        drinksCache.set(venueRef, { result, expiresAt: Date.now() + DRINKS_CACHE_TTL_MS });
+      }
+      return result;
+    })
+    .finally(() => {
+      inFlightDrinks.delete(venueRef);
+    });
+
+  inFlightDrinks.set(venueRef, promise);
+  return promise;
+}
+
+export function prefetchDrinks(venueRef: number): void {
+  const cached = drinksCache.get(venueRef);
+  if (cached && cached.expiresAt > Date.now()) return;
+  if (inFlightDrinks.has(venueRef)) return;
+  void fetchDrinksFresh(venueRef).catch(() => {
+    // Ignore prefetch errors; explicit loadDrinks will surface any real error.
+  });
+}
+
 export async function loadDrinks(venueRef: number, signal?: AbortSignal): Promise<DrinksResult> {
-  return parseDrinksResult(await get(`/v2/drinks/${venueRef}`, signal));
+  const cached = drinksCache.get(venueRef);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.result;
+  }
+  const inFlight = inFlightDrinks.get(venueRef);
+  if (inFlight) {
+    if (!signal) return inFlight;
+    return new Promise<DrinksResult>((resolve, reject) => {
+      if (signal.aborted) {
+        reject(new DOMException('Aborted', 'AbortError'));
+        return;
+      }
+      const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+      signal.addEventListener('abort', onAbort, { once: true });
+      inFlight.then(
+        (res) => {
+          signal.removeEventListener('abort', onAbort);
+          resolve(res);
+        },
+        (err) => {
+          signal.removeEventListener('abort', onAbort);
+          reject(err);
+        },
+      );
+    });
+  }
+  const result = parseDrinksResult(await get(`/v2/drinks/${venueRef}`, signal));
+  if (result.status === 'available' && !result.partial) {
+    drinksCache.set(venueRef, { result, expiresAt: Date.now() + DRINKS_CACHE_TTL_MS });
+  }
+  return result;
 }

@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251d">
+<script>
+const carpetQuery = new URLSearchParams(location.search);
+const carpetColors = (carpetQuery.get('colors') || '').split(',').filter(c => /^#[0-9a-f]{6}$/i.test(c));
+if (carpetQuery.get('ref')) {
+  document.documentElement.style.setProperty('--carpet-base', carpetColors[0] || '#7a3933');
+}
+</script>
+<title>Split the G · Spoons Wrapped</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310251d'/%3E%3Cpath d='M11.5 26h9l2.2-13.5c.3-2-.3-3.6-.9-5H10.2c-.6 1.4-1.2 3-.9 5z' fill='%23120708' stroke='%231b1410' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M9.6 6.2h12.8v4.6H9.6z' fill='%23f7ead0' stroke='%231b1410' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces-heavy.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces-italic.woff2") format("woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Fraunces Sign";src:url("fonts/fraunces-sign.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("fonts/dm-sans.woff2") format("woff2");font-weight:500 700;font-style:normal;font-display:swap}
+
+:root{--carpet-base:#5e6e7c;--forest:#10251d;--ink:#1b1410;--cream:#f7efdc;--lime:#d9ff4f;--s:1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--carpet-base)}
+body{
+  display:grid;place-items:center;
+  font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none;
+}
+body.framed{background:linear-gradient(135deg,#58742b 0%,#405d2b 38%,#284735 68%,#10251d 92%,#081610 100%)}
+#panel{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--carpet-base);cursor:pointer;isolation:isolate;outline:none;touch-action:none}
+body.framed #panel{border-radius:calc(var(--s)*26px);box-shadow:0 34px 90px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.45)}
+
+/* the carpet: the real hero */
+#floor{position:absolute;inset:-5%;will-change:transform}
+.carpet{position:absolute;inset:0;width:100%;height:100%;background-color:var(--carpet-base)}
+#rev{position:absolute;inset:0;overflow:hidden;display:none;will-change:transform}
+#cpB{will-change:transform}
+#roll{
+  position:absolute;left:-3%;right:-3%;top:0;height:40px;display:none;transform:translateY(-50%);
+  border-top:calc(var(--s)*2.5px) solid var(--ink);border-bottom:calc(var(--s)*2.5px) solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg,rgba(40,24,10,.13) 0 2px,rgba(0,0,0,0) 2px 7px),
+    linear-gradient(180deg,#594430 0%,#927851 15%,#cfb88a 38%,#ead8ae 50%,#b89c6c 68%,#735a3b 88%,#3f2f1f 100%);
+  box-shadow:0 calc(var(--s)*16px) calc(var(--s)*24px) rgba(0,0,0,.5);
+}
+#shade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(125% 90% at 42% 56%,rgba(0,0,0,0) 36%,rgba(14,7,3,.2) 70%,rgba(14,7,3,.46) 100%)}
+
+/* the bar */
+#bar{
+  position:absolute;left:0;right:0;bottom:0;
+  height:calc(var(--s)*168px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#0a1812 0,var(--forest) calc(var(--s)*40px),#0d2018 100%);
+  animation:barUp .55s cubic-bezier(.2,.9,.25,1.12) both;
+}
+#bar::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s)*18px);
+  border-top:calc(var(--s)*2.5px) solid var(--ink);border-bottom:calc(var(--s)*2.5px) solid var(--ink);
+  background:
+    linear-gradient(180deg,rgba(255,226,170,.5) 0,rgba(255,226,170,0) calc(var(--s)*2.5px)),
+    repeating-linear-gradient(92deg,rgba(40,18,6,.18) 0 1px,rgba(0,0,0,0) 1px 23px),
+    linear-gradient(180deg,#96602f,#74431f 55%,#55301a);
+}
+.panelling{
+  position:absolute;left:calc(var(--s)*14px);right:calc(var(--s)*14px);
+  top:calc(var(--s)*32px);bottom:calc(var(--s)*14px + env(safe-area-inset-bottom,0px));
+  border:calc(var(--s)*1.5px) solid rgba(247,239,220,.16);border-radius:calc(var(--s)*5px);
+  padding:calc(var(--s)*12px) calc(var(--s)*17px);
+  display:flex;flex-direction:column;justify-content:center;gap:calc(var(--s)*10px);
+}
+#cap{
+  margin:0;color:var(--cream);white-space:pre-line;
+  font:italic 600 calc(var(--s)*33px)/1.04 "Fraunces","Iowan Old Style",ui-serif,Georgia,serif;
+  letter-spacing:-.012em;text-wrap:balance;
+  transition:opacity .16s ease,transform .22s cubic-bezier(.2,.9,.3,1.3);
+}
+#cap.long{font-size:calc(var(--s)*27px)}
+#cap.out{opacity:0;transform:translateY(calc(var(--s)*9px)) rotate(-1.2deg)}
+#hint{
+  margin:0;min-height:calc(var(--s)*11px);color:var(--lime);
+  font:700 calc(var(--s)*10.5px)/1 "DM Sans",system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;
+  display:flex;align-items:center;gap:calc(var(--s)*8px);transition:opacity .25s ease;
+}
+#hint:empty{opacity:0}
+#hint::before{content:"";flex:none;width:calc(var(--s)*7px);height:calc(var(--s)*7px);border-radius:50%;background:var(--lime);animation:blip 1.5s ease-in-out infinite}
+
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* gallery label for the carpet */
+#card{
+  position:absolute;left:calc(var(--s)*14px);top:calc(var(--s)*14px + env(safe-area-inset-top,0px));
+  width:calc(var(--s)*168px);margin:0;
+  padding:calc(var(--s)*11px) calc(var(--s)*12px) calc(var(--s)*12px);
+  background:var(--cream);color:var(--ink);
+  border:calc(var(--s)*2px) solid var(--ink);border-radius:calc(var(--s)*4px);
+  box-shadow:calc(var(--s)*4px) calc(var(--s)*5px) 0 rgba(15,8,4,.5);
+  transform-origin:50% 0;cursor:pointer;touch-action:manipulation;
+  animation:cardIn .6s cubic-bezier(.2,.9,.25,1.2) .95s both;
+}
+#card.flap{animation:flap .38s ease-in-out both}
+#card p,#card h1{margin:0}
+.over{font:700 calc(var(--s)*8.5px)/1 "DM Sans",system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#806c54}
+.name{font:800 calc(var(--s)*20px)/1 "Fraunces",ui-serif,Georgia,serif;letter-spacing:-.012em;margin-top:calc(var(--s)*6px)!important}
+.town{font:700 calc(var(--s)*9.5px)/1.15 "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:calc(var(--s)*5px)!important}
+.rule{display:block;width:calc(var(--s)*26px);height:calc(var(--s)*2px);background:var(--ink);margin:calc(var(--s)*8px) 0 calc(var(--s)*7px)}
+.lab{font:italic 600 calc(var(--s)*12px)/1.2 "Fraunces",ui-serif,Georgia,serif;color:#4d3d2f}
+.sw{display:flex;gap:calc(var(--s)*7px);margin-top:calc(var(--s)*10px)}
+.sw button{
+  position:relative;flex:none;width:calc(var(--s)*17px);height:calc(var(--s)*17px);padding:0;border-radius:50%;
+  border:calc(var(--s)*1.5px) solid var(--ink);background-color:#8b7a66;background-position:50% 50%;
+  cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .2s cubic-bezier(.2,.9,.3,1.6);
+}
+.sw button::after{content:"";position:absolute;inset:calc(var(--s)*-5px)}
+.sw button[aria-pressed="true"]{transform:scale(1.14);box-shadow:0 0 0 calc(var(--s)*2px) var(--cream),0 0 0 calc(var(--s)*3.5px) var(--ink)}
+.sw button:focus-visible{outline:calc(var(--s)*2px) solid #c2432b;outline-offset:calc(var(--s)*4px)}
+
+@keyframes barUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes cardIn{from{transform:translateY(-140%) rotate(-5deg)}to{transform:none}}
+@keyframes flap{0%{transform:scaleY(1)}45%{transform:scaleY(.03)}55%{transform:scaleY(.03)}100%{transform:scaleY(1)}}
+@keyframes blip{0%,100%{transform:scale(.55);opacity:.55}50%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #bar,#card{animation-duration:.01s;animation-delay:0s}
+  #hint::before{animation:none}
+}
+</style>
+</head>
+<body>
+<main id="panel" tabindex="0" aria-label="A pint of Guinness is poured at the bar. Press and hold to drink, and let go when the stout line splits the G.">
+  <div id="floor">
+    <canvas class="carpet" id="cpA" aria-hidden="true"></canvas>
+    <div id="rev"><canvas class="carpet" id="cpB" aria-hidden="true"></canvas></div>
+    <div id="roll"></div>
+  </div>
+  <div id="shade"></div>
+  <div id="bar"><div class="panelling"><p id="cap" aria-live="polite"></p><p id="hint"></p></div></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <aside id="card" aria-label="Which pub carpet is this">
+    <p class="over">Now pouring at</p>
+    <h1 class="name" id="cName"></h1>
+    <p class="town" id="cTown"></p>
+    <i class="rule"></i>
+    <p class="lab" id="cLab"></p>
+    <div class="sw" id="sw" role="group" aria-label="Change the carpet"></div>
+  </aside>
+</main>
+
+<script>
+(function () {
+'use strict';
+
+/* ───────── helpers ───────── */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeOutBack = (t, c = 1.70158) => 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+const easeInOutBack = t => { const c = 1.70158 * 1.15; return t < .5 ? (Math.pow(2 * t, 2) * ((c + 1) * 2 * t - c)) / 2 : (Math.pow(2 * t - 2, 2) * ((c + 1) * (t * 2 - 2) + c) + 2) / 2; };
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hex = h => { h = h.replace('#', ''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+
+const INK = '#1b1410', CREAM = '#f7efdc', LIME = '#d9ff4f';
+const FOAM = '#f7ead0', FOAM_SH = '#e2cda3', FOAM_RGB = [247, 234, 208];
+const BRASS = '#dba93c', BRASS_D = '#a9781f', BRASS_L = '#f8e08f';
+const LACQUER = '#18120f', LACQUER_L = '#6a6259', SKIN = '#f6dcbd', STEEL = '#42484b';
+const TAN = '#b9976c', TAN_D = '#7b5b3f', TAN_L = '#e6d2ab';
+
+/* ───────── the pubs ───────── */
+const FALLBACK = [
+  { ref: '5779', name: 'The Narrows', town: 'Abingdon-on-Thames', file: '/carpet-assets/patterns/5779.svg', w: 600, h: 444, colors: ['#5e6e7c', '#7a3933', '#cd3b3e', '#d2a54b', '#dabca5', '#e5694b'], label: 'Staggered chevron carpet' },
+  { ref: '1749', name: 'The Gatekeeper', town: 'Cardiff', file: '/carpet-assets/patterns/1749.svg', w: 480, h: 476, colors: ['#2d3340', '#713e39', '#716f67', '#9c5f42', '#b78460', '#c3a78c'], label: 'Forked plumes and open scrolls in a half-drop Axminster repeat' },
+  { ref: '192', name: 'Wetherspoons', town: 'Manchester', file: '/carpet-assets/patterns/192.svg', w: 720, h: 720, colors: ['#232327', '#537878', '#8c9873', '#c2432b', '#cdcfa6', '#d79166'], label: 'Sunflower, fern and seed-pod carpet' },
+  { ref: '182', name: 'The Regal Moon', town: 'Rochdale', file: '/carpet-assets/patterns/182.svg', w: 768, h: 768, colors: ['#24283b', '#702f50', '#756344', '#ad9060', '#d1c8bd'], label: 'Palmettes, quatrefoils and sunbursts' },
+  { ref: '1002', name: 'The Prior John', town: 'Bridlington', file: '/carpet-assets/patterns/1002.svg', w: 700, h: 700, colors: ['#36393d', '#585d5e', '#7b7e7c', '#99836d', '#ac8e70', '#cbb79c'], label: 'Half-drop floral Axminster carpet' },
+  { ref: '1845', name: 'The Postern Gate', town: 'York', file: '/carpet-assets/patterns/1845.svg', w: 470, h: 956, colors: ['#22201f', '#5d4545', '#753234', '#982f28', '#e1d4b2'], label: 'Half-drop repeat of claret, brick and ivory striped blocks' }
+];
+/* the bar staff wear the carpet's colours on their sleeve */
+const SLEEVE = { '5779': '#5e6e7c', '1749': '#9c5f42', '192': '#c2432b', '182': '#702f50', '1002': '#585d5e', '1845': '#982f28' };
+const qs = carpetQuery;
+const isEmbedded = qs.get('embed') === '1';
+const qRef = qs.get('ref');
+const qCarpetRef = qs.get('carpetRef') || qRef;
+const qTileUrl = qs.get('tileUrl');
+let pubs = [];
+if (qRef && (qCarpetRef || qTileUrl)) {
+  const qW = Math.max(100, Number(qs.get('w')) || 600);
+  const qH = Math.max(100, Number(qs.get('h')) || 600);
+  const customPub = {
+    ref: qRef,
+    name: qs.get('name') || 'Your Local Spoons',
+    town: qs.get('town') || '',
+    file: qTileUrl || `/carpet-assets/patterns/${encodeURIComponent(qCarpetRef)}.svg`,
+    w: qW,
+    h: qH,
+    colors: carpetColors.length ? carpetColors : ['#7a3933', '#d2a54b', '#5e6e7c'],
+    label: qs.get('label') || 'Custom Axminster carpet'
+  };
+  pubs = isEmbedded ? [customPub] : [customPub, ...FALLBACK.filter(p => p.ref !== qRef)];
+} else {
+  pubs = FALLBACK;
+}
+pubs = pubs.filter(p => p && p.file).map(p => {
+  let accent = SLEEVE[p.ref];
+  if (!accent) {                       // unknown carpet: take its most saturated colour
+    let best = -1;
+    for (const c of p.colors || []) { const [r, g, b] = hex(c), mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0; if (sat > best) { best = sat; accent = c; } }
+  }
+  const tw = clamp(p.w * 0.42, 200, 300);
+  return { ...p, accent: hex(accent || '#982f28'), tw, th: tw * p.h / p.w, tile: null, loading: null, pat: null };
+});
+
+/* ───────── copy ───────── */
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const TAP = fine ? 'click' : 'tap';
+const PROMPT = 'Hold to drink.\nSplit the G.';
+const LINES = {
+  pour:  ['One pint of the black stuff.', 'Same again, then.', 'Go on, twist my arm.', 'It would be rude not to.', 'Purely for research.', 'One for the road.'],
+  hold:  ['Steady now.', 'Easy does it.', 'Eyes on the G.'],
+  shake: ['Mind the carpet.', 'Steady on.', 'Easy, tiger.'],
+  crawl: p => [`${p.town}. Nice carpet.`, `Next stop, ${p.town}.`, 'Same pint, new carpet.', `${p.name}. Good choice.`],
+  verdict: {
+    nail:    ['Split clean in two.', 'Textbook G.', 'Right through the G.', 'Dead on. The landlord nods.'],
+    shy:     ['A whisker off.', 'Just shy of the G.', 'So close you can taste it.'],
+    past:    ['A whisker off.', 'A hair past the G.', 'One swallow too many.'],
+    high:    ['Timid sip, that.', 'Barely wet the whistle.', 'The G is further down.'],
+    low:     ['Got a bit thirsty there.', 'Steady on. Long day?'],
+    gone:    ['Blown right past the G.', 'The G never stood a chance.'],
+    drained: ['That is just drinking.', 'There was a G in there once.']
+  }
+};
+
+/* ───────── DOM + layout ───────── */
+const panel = $('panel'), cv = $('c'), ctx = cv.getContext('2d');
+const floor = $('floor'), cpA = $('cpA'), cpB = $('cpB'), rev = $('rev'), roll = $('roll');
+const capEl = $('cap'), hintEl = $('hint'), card = $('card'), swEl = $('sw');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
+document.body.appendChild(probe);
+
+let s = 1, dpr = 1, SH = 711, m = 1, originX = 200, originY = 550;
+async function loadTile(p) {
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    const loaded = new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+    img.src = p.file;
+    await loaded;
+    if (img.decode) await img.decode();
+    const tile = document.createElement('canvas');
+    const scale = Math.min(3, 1024 / Math.max(p.tw, p.th));
+    tile.width = Math.max(1, Math.round(p.tw * scale));
+    tile.height = Math.max(1, Math.round(p.th * scale));
+    const paint = tile.getContext('2d');
+    paint.fillStyle = p.colors[0];
+    paint.fillRect(0, 0, tile.width, tile.height);
+    paint.drawImage(img, 0, 0, tile.width, tile.height);
+    p.tile = tile;
+  } catch {
+    // A missing or undecodable carpet keeps its pub colour.
+  }
+}
+function paintCarpet(canvas, p) {
+  canvas.style.backgroundColor = p.colors[0];
+  if (!p.tile) { canvas.width = 1; return; }
+  const width = floor.clientWidth, height = floor.clientHeight;
+  const density = Math.min(dpr, 2);
+  canvas.width = Math.max(1, Math.round(width * density));
+  canvas.height = Math.max(1, Math.round(height * density));
+  const paint = canvas.getContext('2d');
+  const tw = p.tw * s * density, th = p.th * s * density;
+  const offset = (canvas.width - tw) / 2;
+  const pattern = paint.createPattern(p.tile, 'repeat');
+  pattern.setTransform(new DOMMatrix().translate(offset, 0).scale(tw / p.tile.width, th / p.tile.height));
+  paint.fillStyle = pattern;
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+}
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  const framed = W > H * 0.64;
+  let pw = W, ph = H;
+  if (framed) { ph = H > 560 ? Math.min(H - 36, 940) : H; pw = Math.min(W, Math.round(ph * 9 / 16)); }
+  document.body.classList.toggle('framed', framed && H > 560);
+  panel.style.width = pw + 'px'; panel.style.height = ph + 'px';
+  s = pw / 400; SH = ph / s;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  panel.style.setProperty('--s', s.toFixed(4));
+  cv.width = Math.round(pw * dpr); cv.height = Math.round(ph * dpr);
+  const safeB = probe.getBoundingClientRect().height || 0;
+  const barY = SH - 168 - safeB / s;
+  m = clamp((barY - 195) / 340, .8, 1.26);
+  originX = lerp(200, 187, clamp((m - 1) / .26, 0, 1));
+  originY = barY + 10;
+  if (tr.on) {
+    if (tr.from !== null) paintCarpet(cpA, pubs[tr.from]);
+    paintCarpet(cpB, pubs[pub]);
+  } else if (carpetShown) paintCarpet(cpA, pubs[pub]);
+  for (const b of swEl.children) b.style.backgroundSize = `${(26 * s).toFixed(1)}px auto`;
+}
+function pattern(p) {
+  if (p.pat) return p.pat;
+  if (!p.tile) return null;
+  const pat = ctx.createPattern(p.tile, 'repeat');
+  pat.setTransform(new DOMMatrix().scale(p.tw / p.tile.width, p.th / p.tile.height));
+  p.pat = pat;
+  return p.pat;
+}
+
+/* ───────── world state ───────── */
+let T = 0, state = 'intro', stT = 0;                 // intro → pouring → settling → topping → full → drinking → judging → judged → swapping → pouring
+let pub = 0, lensPub = 0, pints = 0, drunk = 0;
+let beer = 0, foam = 0, casc = 0, cut = false, cutT = 0;
+let requestedPub = -1, carpetShown = false;
+const tr = { on: false, p: 0, from: null };
+const col = { accent: pubs[0].accent.slice() };
+const pump = { ph: 'idle', t: 0, ang: -0.03, prev: -0.03, from: 0, peak: 1 };
+let clipSw = 0, clipSwV = 0, clipFlip = 0;
+let gRot = 0, gRotV = 0, tiltT = 0, gx = 0, gxV = 0, dragT = 0, lift = 0, liftV = 0, liftT = 0, sq = 0, slideX = 0;
+let devTilt = 0, devTiltT = 0, sway = 0;
+let pressed = false, holdT = 0, drainV = 0, laceU = 9, glugT = 0;
+let hair = 0, gGlow = 0, verdict = '';
+const swap = { on: false, t: 0, done: false }, vCount = {};
+const slices = [], bubbles = [], drops = [], ticks = [], laces = [], timers = [];
+const after = (sec, fn) => timers.push({ t: T + sec, fn });
+
+/* glass geometry: a tulip pint, in its own frame (origin = centre of the base, y up is negative) */
+const IH = 238, BASE = 13, WALL = 4.5, GX = -54, GY = -7;
+const hwRaw = u => { u = clamp(u, 0, 1); return 35.5 + 24.5 * smooth(.04, .74, u) - 5 * Math.pow(clamp((u - .68) / .32, 0, 1), 1.6) + 1.8 * Math.exp(-Math.pow(u / .035, 2)); };
+const hwIn = u => hwRaw(u) - 8 * Math.pow(1 - clamp(u / 0.04, 0, 1), 2);
+const yIn = u => -BASE - u * IH;
+const RIM = yIn(1);
+const UG = 0.60;                                      // the level that cuts the G in half
+const NAIL = 0.012, CLOSE = 0.034, MM = 155;         // tolerances, and millimetres of glass per unit of fill
+const WM_W = 2 * hwRaw(UG) - 15;
+const innerP = new Path2D(), outerP = new Path2D();
+(function buildGlass() {
+  const N = 72;
+  for (let i = 0; i <= N; i++) { const u = i / N; const x = -hwIn(u), y = yIn(u); i ? innerP.lineTo(x, y) : innerP.moveTo(x, y); }
+  for (let i = N; i >= 0; i--) { const u = i / N; innerP.lineTo(hwIn(u), yIn(u)); }
+  innerP.closePath();
+  const hb = hwRaw(0) + WALL;
+  outerP.moveTo(-hb + 6, 0); outerP.quadraticCurveTo(-hb, 0, -hb, -6);
+  for (let i = 0; i <= N; i++) { const u = i / N; outerP.lineTo(-(hwRaw(u) + WALL), yIn(u)); }
+  for (let i = N; i >= 0; i--) { const u = i / N; outerP.lineTo(hwRaw(u) + WALL, yIn(u)); }
+  outerP.lineTo(hb, -6); outerP.quadraticCurveTo(hb, 0, hb - 6, 0); outerP.closePath();
+})();
+
+/* liquid surface: a little 1D wave tank */
+const NC = 31, XM = 62, colX = [], wh = new Float32Array(NC), wv = new Float32Array(NC), SY = new Float32Array(NC);
+for (let i = 0; i < NC; i++) colX.push(-XM + (2 * XM) * i / (NC - 1));
+const hAt = x => { const f = clamp((x + XM) / (2 * XM), 0, 1) * (NC - 1), i = Math.min(NC - 2, f | 0), t = f - i; return wh[i] * (1 - t) + wh[i + 1] * t; };
+const levelSlope = () => Math.tan(clamp(gRot + devTilt, -0.42, 0.42));
+function stepWave(dt) {
+  const slope = levelSlope();
+  const K = 85, DAMP = 2.6, C = 5200;
+  dt = clamp(dt, 0, 0.05);
+  // Short substeps keep the neighbour springs stable on slow frames.
+  const steps = Math.max(1, Math.ceil(dt / 0.004)), h = dt / steps;
+  for (let step = 0; step < steps; step++) {
+    for (let i = 0; i < NC; i++) {
+      const l = wh[i ? i - 1 : 0], r = wh[i < NC - 1 ? i + 1 : NC - 1];
+      const acceleration = -K * (wh[i] - slope * colX[i]) - DAMP * wv[i] + C * (l + r - 2 * wh[i]);
+      wv[i] = clamp(wv[i] + acceleration * h, -400, 400);
+    }
+    for (let i = 0; i < NC; i++) wh[i] = clamp(wh[i] + wv[i] * h, -30, 30);
+  }
+}
+const kick = (amount, sign = (Math.random() < .5 ? -1 : 1)) => { for (let i = 0; i < NC; i++) wv[i] += sign * amount * colX[i] / XM; };
+
+const rng = seeded(7);
+const BUMPS = Array.from({ length: 9 }, (_, i) => ({ fx: -1 + 2 * (i + .5) / 9 + (rng() - .5) * .05, r: 11 + rng() * 5, ph: rng() * TAU }));
+const PORES = Array.from({ length: 9 }, () => ({ fx: rng() * 1.8 - .9, fy: .25 + rng() * .6, r: .8 + rng() * 1.1 }));
+const SCALLOPS = Array.from({ length: 27 }, (_, i) => ({ fx: -1 + 2 * (i + .5) / 27, r: 1.3 + rng() * 1.4, ph: rng() * TAU }));
+/* the cascade: tiny cream bubbles that tumble down the walls and climb up the middle */
+const MOTES = Array.from({ length: 130 }, (_, i) => {
+  const wall = i % 5 !== 0, side = rng() < .5 ? -1 : 1;
+  return { fx: wall ? side * (1 - Math.pow(rng(), 1.7) * .5) : (rng() - .5) * .5, ph: rng(), sp: (wall ? 1 : -1) * (.32 + rng() * .5), r: .7 + rng() * .9, w: rng() * TAU };
+});
+
+/* tap kinematics */
+const P = { x: 86, y: -50 }, REST = -0.03, PULL = 0.36, PUSH = -0.21, GRIP = 153, NOZ = { x: GX, y: -270 };
+const RATE = 0.7, PART1 = 0.72, TARGET = 1.035;   // first fill stops at the harp, the top-up takes it to the dome
+
+/* ───────── captions ───────── */
+let capTimer = 0, capNow = '';
+function say(text, hint) {
+  if (hint !== undefined) hintEl.textContent = hint;
+  if (text === capNow) return;
+  capNow = text;
+  clearTimeout(capTimer);
+  capEl.classList.add('out');
+  capTimer = setTimeout(() => {
+    capEl.textContent = text;
+    capEl.classList.toggle('long', Math.max(...text.split('\n').map(l => l.length)) > 21);
+    capEl.classList.remove('out');
+  }, capEl.textContent ? 150 : 0);
+}
+function buzz(ms) { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(ms); } catch (e) {} }
+const holdHint = () => fine ? 'Hold click or space' : 'Press and hold';
+const pick = (key, arr) => { const n = vCount[key] = (vCount[key] || 0) + 1; return arr[(n - 1) % arr.length]; };
+
+/* ───────── the carpet switcher ───────── */
+function fillCard(p) {
+  $('cName').textContent = p.name; $('cTown').textContent = p.town; $('cLab').textContent = p.label;
+  [...swEl.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === pub)));
+}
+function finishTr() {
+  paintCarpet(cpA, pubs[pub]); rev.style.display = 'none'; roll.style.display = 'none';
+  tr.on = false; lensPub = pub;
+}
+async function setPub(i, first) {
+  i = (i % pubs.length + pubs.length) % pubs.length;
+  if (i === requestedPub) return;
+  requestedPub = i;
+  const p = pubs[i];
+  p.loading ??= loadTile(p);
+  await p.loading;
+  if (i !== requestedPub || (carpetShown && i === pub)) return;
+  if (tr.on) finishTr();
+  tr.from = carpetShown ? pub : null; pub = i;
+  paintCarpet(cpB, p);
+  carpetShown = true;
+  tr.on = true; tr.p = 0;
+  rev.style.display = 'block'; roll.style.display = reduce ? 'none' : 'block';
+  stepTransition(0);
+  if (first) { fillCard(p); lensPub = i; return; }
+  clipFlip = 1; clipSwV += 5; gRotV += rnd(-.5, .5); kick(50);
+  card.classList.remove('flap'); void card.offsetWidth; card.classList.add('flap');
+  setTimeout(() => fillCard(pubs[pub]), 165);
+  if (state !== 'drinking' && state !== 'judging') {
+    const q = LINES.crawl(p), line = q[(i + pints) % q.length];
+    say(line);
+    if (state === 'full') after(2, () => { if (state === 'full' && capNow === line) say(PROMPT); });
+  }
+}
+function stepTransition(dt) {
+  if (!tr.on) return;
+  tr.p += dt / (reduce ? 0.01 : 0.9);
+  const e = easeInOut(clamp(tr.p, 0, 1));
+  rev.style.transform = `translateY(${(-(1 - e) * 100).toFixed(3)}%)`;
+  cpB.style.transform = `translateY(${((1 - e) * 100).toFixed(3)}%)`;
+  roll.style.top = (e * 100).toFixed(3) + '%';
+  roll.style.height = (lerp(54, 15, e) * s).toFixed(1) + 'px';
+  if (e > .55) lensPub = pub;
+  if (tr.p >= 1) finishTr();
+}
+
+/* ───────── the story ───────── */
+function announcePour() {
+  say(drunk === 2 ? 'Is the carpet moving?' : LINES.pour[pints % LINES.pour.length], '');
+  pints++;
+}
+function startPour() {
+  if (state !== 'intro' && state !== 'swapping') return;
+  if (state === 'intro') announcePour();
+  state = 'pouring'; stT = 0; cut = false; cutT = 0; casc = 1;
+  if (pump.ph === 'idle') { pump.ph = 'pull'; pump.t = 0; }
+}
+function pourAnother() {
+  if (state !== 'judged' || swap.on) return;
+  state = 'swapping'; stT = 0; swap.on = true; swap.t = 0; swap.done = false;
+  announcePour(); buzz(8);
+}
+function startHold() {
+  if (state !== 'full') return;
+  state = 'drinking'; stT = 0; holdT = 0; glugT = 0; liftT = 1; tiltT = -0.075;
+  laceU = beer + foam * .45;
+  laces.push({ u: laceU, seed: (Math.random() * 1e6) | 0, a: 0, sl: 0 });
+  say(pick('hold', LINES.hold), '');
+  buzz(10);
+}
+function endHold() {
+  if (state !== 'drinking') return;
+  state = 'judging'; stT = 0; liftT = 0; tiltT = 0;
+  say('Moment of truth.', '');
+}
+function judge() {
+  const d = beer - UG, ad = Math.abs(d), mm = Math.max(1, Math.round(ad * MM));
+  const key = beer < .03 ? 'drained' : ad <= NAIL ? 'nail' : ad <= CLOSE ? (d > 0 ? 'shy' : 'past') : d > 0 ? 'high' : d < -.15 ? 'gone' : 'low';
+  const read = key === 'nail' ? 'Dead centre' : key === 'drained' ? 'All gone' : `${mm} mm ${d > 0 ? 'high' : 'low'}`;
+  state = 'judged'; stT = 0; drunk++; verdict = key;
+  say(pick(key, LINES.verdict[key]), `${read} · ${TAP} to pour another`);
+  if (key === 'nail') {                               // the celebratory moment
+    gGlow = 1; liftV = 2.5; buzz([18, 50, 18, 50, 34]);
+    const cx = GX - WM_W / 2 + 7, cy = GY + yIn(UG);
+    for (let i = 0; i < 9; i++) ticks.push({ x: cx, y: cy, a: -Math.PI / 2 - .5 + (i - 4) * .42, len: 9 + (i % 3) * 4, life: -i * .012, max: .55, gold: true, r0: 15 });
+    for (let i = 0; i < 7; i++) ticks.push({ x: GX + rnd(-30, 30), y: GY + yIn(UG) + rnd(-40, 10), a: rnd(TAU), len: 6, life: -.12 - i * .05, max: .4, gold: true, r0: 2 });
+  } else buzz(12);
+}
+function thunk(v) {
+  sq = clamp(v * .5, .3, 1); kick(46 * sq); buzz(14);
+  for (const sgn of [-1, 1]) for (let i = 0; i < 2; i++) ticks.push({ x: GX + sgn * (50 + i * 9), y: GY - 9 - i * 9, a: sgn > 0 ? -0.5 + i * -.35 : Math.PI + .5 + i * .35, len: 8, life: 0, max: .3, r0: 4 });
+}
+function act() {
+  if (state === 'intro') startPour();
+  else if (state === 'judged') pourAnother();
+  else if (state !== 'full' && state !== 'drinking') { gRotV += rnd(-.45, .45); kick(50); }
+}
+function press() { pressed = true; if (state === 'full') startHold(); }
+function unpress(tap) {
+  pressed = false;
+  if (state === 'drinking') endHold();
+  else if (tap) act();
+}
+let lastShake = -9;
+function shake(str = 1) {
+  if (T - lastShake < .55) return;
+  lastShake = T;
+  const sg = Math.random() < .5 ? -1 : 1;
+  gRotV += sg * 1.6 * str; kick(180 * str, sg); clipSwV += sg * 9 * str;
+  if (state === 'intro') { startPour(); return; }
+  if (state === 'judged') { pourAnother(); return; }
+  if (beer + foam > .25 && state !== 'swapping') {
+    const top = Math.max(RIM, yIn(beer + foam));
+    const n = state === 'full' ? 11 : 5;
+    for (let i = 0; i < n; i++) drops.push({ x: rnd(-40, 40), y: top - rnd(2, 10), vx: rnd(-150, 150) * str, vy: rnd(-330, -150) * str, r: rnd(2, 4.2), life: 0 });
+  }
+  if (state === 'full') {
+    const line = pick('shake', LINES.shake); say(line); buzz(18);
+    after(1.7, () => { if (state === 'full' && capNow === line) say(PROMPT); });
+  }
+}
+
+/* ───────── simulation ───────── */
+function updatePump(dt) {
+  const p = pump; p.t += dt; p.prev = p.ang;
+  let flow = 0;
+  if (p.ph === 'pull' || p.ph === 'push') {
+    const to = p.ph === 'pull' ? PULL : PUSH, peak = p.ph === 'pull' ? 1 : .6, k = clamp(p.t / 0.3, 0, 1);
+    p.ang = lerp(REST, to, easeInOutBack(k)); flow = smooth(.42, 1, k) * peak;
+    if (k >= 1) { p.from = to; p.peak = peak; p.ph = 'hold'; p.t = 0; buzz(9); }
+  }
+  else if (p.ph === 'hold') { p.ang = p.from + Math.sin(p.t * 34) * 0.006; flow = p.peak; if (cut || p.t > 6) { p.ph = 'ret'; p.t = 0; } }
+  else if (p.ph === 'ret') { const k = clamp(p.t / 0.34, 0, 1); p.ang = lerp(p.from, REST, easeOutBack(k, 1.5)); flow = p.peak * (1 - smooth(0, .55, k)); if (k >= 1) { p.ph = 'idle'; p.t = 0; } }
+  else p.ang = REST + Math.sin(T * 1.7) * 0.006;
+  if (cut) flow *= clamp(1 - cutT / 0.09, 0, 1);
+
+  // the badge dangles a touch behind the handle
+  const av = (p.ang - p.prev) / Math.max(dt, 1e-4);
+  clipSwV += (-clipSw * 150 - clipSwV * 9 - av * 16) * dt; clipSw += clipSwV * dt;
+  if (clipFlip > 0) clipFlip = Math.max(0, clipFlip - dt / 0.36);
+
+  // stout leaves the spout in slices that fall under gravity
+  const last = slices[slices.length - 1];
+  if (flow > 0.03) slices.push({ y: NOZ.y, vy: 150, w: 2.2 + flow * 9.5, vol: flow * dt * RATE });
+  else if (last && last.w > 0) slices.push({ y: NOZ.y, vy: 150, w: 0, vol: 0 });
+}
+function updateStream(dt) {
+  if (!slices.length) return;
+  const beerPx = beer * IH;
+  const impactY = GY + yIn(beer) - (beerPx > 3 ? hAt(0) * .5 : 0);
+  let landed = 0;
+  for (const sl of slices) { sl.vy += 1700 * dt; sl.y += sl.vy * dt; }
+  while (slices.length && slices[0].y >= impactY) {
+    const sl = slices.shift();
+    if (sl.w <= 0) continue;
+    const hf = state === 'topping' ? .2 : .05;        // nitro: the fill goes in creamy, the top-up brings the head
+    beer += sl.vol * (1 - hf); foam += sl.vol * hf;
+    landed += sl.w;
+    const mid = (NC - 1) / 2 | 0;
+    for (let j = -2; j <= 2; j++) wv[mid + j] -= sl.w * (j ? 2.6 : 4.2);
+    if (Math.random() < sl.w * .1 && bubbles.length < 90) bubbles.push({ x: rnd(-13, 13), y: yIn(beer) + rnd(4, Math.min(beer * IH, 20 + sl.w * 9)), r: rnd(1.2, 3), vy: rnd(30, 150), wob: rnd(TAU) });
+    if (Math.random() < sl.w * .024) drops.push({ x: rnd(-9, 9), y: impactY - GY - foam * IH - 2, vx: rnd(-70, 70), vy: rnd(-220, -80), r: rnd(1.4, 2.8), life: 0 });
+  }
+  if (landed && Math.random() < .3) kick(landed * 1.4);
+}
+function update(dt) {
+  T += dt; stT += dt;
+  for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].t) { const f = timers[i].fn; timers.splice(i, 1); f(); }
+  if (state === 'intro' && T > 1.75) startPour();
+
+  // a finished pint slides off down the bar and a clean glass slides in
+  if (swap.on) {
+    swap.t += dt;
+    const D = originX / m + 40;
+    if (swap.t < .26) slideX = -D * Math.pow(swap.t / .26, 2.4);
+    else {
+      if (!swap.done) { swap.done = true; beer = foam = casc = 0; gGlow = 0; verdict = ''; laces.length = 0; bubbles.length = 0; drops.length = 0; wh.fill(0); wv.fill(0); gRot = gRotV = 0; }
+      const k = clamp((swap.t - .26) / .4, 0, 1);
+      slideX = -D * (1 - easeOutBack(k, 1.1));
+      if (k >= 1) { swap.on = false; slideX = 0; kick(30); startPour(); }
+    }
+  }
+
+  updatePump(dt);
+  updateStream(dt);
+
+  if (state === 'pouring' || state === 'topping') {
+    let infl = 0; for (const sl of slices) infl += sl.vol;
+    if (!cut && beer + foam + infl >= (state === 'pouring' ? PART1 : TARGET)) { cut = true; cutT = 0; if (state === 'pouring') say('Let it settle.', ''); }
+    if (cut) {
+      cutT += dt;
+      if (state === 'pouring') casc = Math.max(0, casc - dt / 1.45);
+      if (pump.ph === 'idle' && !slices.some(sl => sl.w > 0)) {
+        if (state === 'pouring') { state = 'settling'; stT = 0; }
+        else { state = 'full'; stT = 0; say(PROMPT, holdHint()); if (pressed) startHold(); }
+      }
+    }
+  } else if (state === 'settling') {                 // part one clears to ruby-black and grows its head
+    const k = 1 - Math.exp(-dt * 3), tot = beer + foam;
+    foam += (0.085 - foam) * k; beer = tot - foam;
+    casc = Math.max(0, casc - dt / 1.45);
+    if (stT > .8) {                                    // then the tap is pushed back for the top-up
+      state = 'topping'; stT = 0; cut = false; cutT = 0; casc = Math.max(casc, .3);
+      pump.ph = 'push'; pump.t = 0; say('Top it off.', '');
+    }
+  } else if (state === 'full') {
+    const k = 1 - Math.exp(-dt * 2.4), tot = beer + foam;
+    foam += (0.135 - foam) * k; beer = tot - foam + (TARGET - tot) * k;   // the dome tightens
+    casc = Math.max(0, casc - dt / 1.1);
+  } else if (state === 'drinking' || state === 'judging') {
+    casc = Math.max(0, casc - dt * 2);
+    if (state === 'drinking') {
+      holdT += dt; glugT += dt;
+      drainV += (0.085 + 0.11 * smooth(0, .5, holdT) - drainV) * (1 - Math.exp(-dt * 12));
+      tiltT = -0.075 - 0.012 * Math.sin(holdT * 13);
+      if (glugT > .4) { glugT = 0; kick(16); for (let i = 0; i < NC; i++) wv[i] -= 14 * Math.cos(colX[i] / XM * 1.4); buzz(5); }
+    } else drainV *= Math.exp(-dt * 30);
+    if (drainV > 1e-4) {
+      const d = Math.min(beer, drainV * dt);
+      beer -= d; foam = Math.max(beer < .02 ? .03 : .075, foam - d * .16);
+      if (beer + foam * .45 < laceU - .062) { laceU = beer + foam * .45; laces.push({ u: laceU, seed: (Math.random() * 1e6) | 0, a: 0, sl: levelSlope() }); }
+      if (beer <= .002 && state === 'drinking') endHold();
+    }
+    if (state === 'judging' && stT > 1.1 && lift === 0) judge();
+  }
+  for (const l of laces) if (beer + foam < l.u - .045) l.a = Math.min(1, l.a + dt * 3.5);
+  const hairT = (state === 'full' || state === 'drinking' || state === 'judging' || state === 'judged') ? 1 : 0;
+  hair += (hairT - hair) * (1 - Math.exp(-dt * 6));
+  if (state !== 'judged') gGlow = Math.max(0, gGlow - dt * 3);
+
+  // glass springs: tilt, sideways nudge, lift, squash
+  gRotV += ((tiltT - gRot) * 140 - gRotV * 10) * dt; gRot += gRotV * dt;
+  const pgv = gxV;
+  gxV += ((dragT - gx) * 230 - gxV * 15) * dt; gx += gxV * dt;
+  const dv = gxV - pgv; if (dv) for (let i = 0; i < NC; i++) wv[i] -= dv * (colX[i] / XM) * 1.5;
+  liftV += ((liftT - lift) * 95 - liftV * 12) * dt; lift += liftV * dt;
+  if (lift < 0) { if (liftV < -0.5) thunk(-liftV); lift = 0; liftV = 0; }
+  sq = Math.max(0, sq - dt * 5);
+  devTilt += (devTiltT - devTilt) * (1 - Math.exp(-dt * 9));
+
+  const sub = Math.max(1, Math.ceil(dt / (1 / 120)));
+  for (let i = 0; i < sub; i++) stepWave(dt / sub);
+
+  // what the pour churned up
+  const ys = yIn(beer);
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    b.vy += (-130 - b.r * 34 - b.vy * 2.2) * dt; b.y += b.vy * dt; b.wob += dt * 7; b.x += Math.sin(b.wob) * 9 * dt;
+    const lim = hwIn(clamp((-BASE - b.y) / IH, 0, 1)) - b.r - 3; b.x = clamp(b.x, -lim, lim);
+    if (b.y < ys - hAt(b.x) + b.r) bubbles.splice(i, 1);
+  }
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i]; d.life += dt; d.vy += 1500 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+    if ((d.vy > 0 && d.y > Math.max(RIM, yIn(beer + foam))) || d.life > 2) drops.splice(i, 1);
+  }
+  for (let i = ticks.length - 1; i >= 0; i--) { ticks[i].life += dt; if (ticks[i].life > ticks[i].max) ticks.splice(i, 1); }
+
+  col.accent = mix(col.accent, pubs[pub].accent, 1 - Math.exp(-dt * 5));
+
+  // a few pints in, the carpet starts to swim
+  stepTransition(dt);
+  const swT = reduce ? 0 : clamp((drunk - 1) * .42, 0, 1);
+  sway += (swT - sway) * (1 - Math.exp(-dt * .8));
+  floor.style.transform = sway > .004
+    ? `translate(${(Math.sin(T * .53) * 7 * sway * s).toFixed(2)}px,${(Math.cos(T * .41) * 5 * sway * s).toFixed(2)}px) rotate(${(Math.sin(T * .7) * .9 * sway).toFixed(3)}deg) scale(${(1 + .035 * sway).toFixed(4)})`
+    : 'none';
+}
+
+/* ───────── drawing ───────── */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fs(fill, lw = 3) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); }
+function line(x1, y1, x2, y2, c, lw) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); }
+const appear = d => reduce ? 1 : easeOutBack(clamp((T - d) / .5, 0, 1), 1.9);
+function pop(d, bx, by) { const e = appear(d); if (e >= .999 && T - d > .5) return true; if (e <= 0) return false; ctx.translate(bx, by); ctx.scale(e, e); ctx.translate(-bx, -by); return true; }
+
+/* a gold harp drawn from scratch, facing right: scrolled soundbox on the left, sweeping neck, bowed pillar, slanted strings */
+const HARP = [
+  new Path2D('M -12.4 -10.6 L -8.2 -12.4 L 1.8 14 L -1.9 16.3 Z'),
+  new Path2D('M -11.6 -11.6 C -6 -18.6 5 -12.6 12.7 -17 L 12.6 -13.2 C 7 -8.2 -2 -9.4 -8.6 -9 Z'),
+  new Path2D('M 12.7 -17 C 15.2 -5 9.8 8.5 -1.9 16.3 L 1.8 14 C 6.8 7 10.6 -4 9.6 -12.4 Z')
+];
+const harpScroll = new Path2D(); harpScroll.arc(-10.9, -11.5, 2.8, 0, TAU);
+const harpStrings = new Path2D();
+for (const [xt, yt] of [[-5, -9.9], [-2, -10], [1, -10.3], [4, -10.9], [7, -11.7], [9.6, -12.5]]) { const y = (xt + .39 * yt + 3.78) / .769 + .8; harpStrings.moveTo(xt, yt); harpStrings.lineTo(xt - .39 * (y - yt), y); }
+function harp(cx, cy, k, gold = BRASS, edge = INK) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = edge; ctx.lineWidth = 1.9; ctx.stroke(harpStrings);
+  ctx.strokeStyle = gold; ctx.lineWidth = .95; ctx.stroke(harpStrings);
+  ctx.strokeStyle = edge; ctx.lineWidth = 2.6; for (const p of HARP) ctx.stroke(p); ctx.stroke(harpScroll);
+  ctx.fillStyle = gold; for (const p of HARP) ctx.fill(p); ctx.fill(harpScroll);
+  ctx.fillStyle = edge; ctx.beginPath(); ctx.arc(-10.9, -11.5, .9, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+/* the wordmark, set the way the brewery sets it: a big G, then small capitals. Centred on x, with the G's midline on y */
+const SIGN = '"Fraunces Sign","Fraunces",Georgia,serif';
+function wordmark(cx, midY, width, fill, edge, lw, glow) {
+  const size = 18, big = size * 1.3, sp = 'letterSpacing' in ctx, track = 1.5, gap = 1.3, tall = 1.08;
+  ctx.save();
+  ctx.font = `600 ${big}px ${SIGN}`; if (sp) ctx.letterSpacing = '0px';
+  const mG = ctx.measureText('G'), wG = mG.width, capG = mG.actualBoundingBoxAscent || big * .72;
+  ctx.font = `600 ${size}px ${SIGN}`; if (sp) ctx.letterSpacing = track + 'px';
+  const wR = ctx.measureText('UINNESS').width - (sp ? track : 0), w = wG + gap + wR, k = width / w;
+  ctx.translate(cx, midY + capG * k * tall / 2); ctx.scale(k, k * tall);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  const both = fn => {
+    ctx.font = `600 ${big}px ${SIGN}`; if (sp) ctx.letterSpacing = '0px'; fn('G', -w / 2, 0);
+    ctx.font = `600 ${size}px ${SIGN}`; if (sp) ctx.letterSpacing = track + 'px'; fn('UINNESS', -w / 2 + wG + gap, 0);
+  };
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw / k; both((t, x, y) => ctx.strokeText(t, x, y)); }
+  ctx.fillStyle = fill; both((t, x, y) => ctx.fillText(t, x, y));
+  if (glow > .01) { ctx.globalAlpha = glow; ctx.fillStyle = BRASS_L; ctx.font = `600 ${big}px ${SIGN}`; if (sp) ctx.letterSpacing = '0px'; ctx.fillText('G', -w / 2, 0); }
+  if (sp) ctx.letterSpacing = '0px';
+  ctx.restore();
+}
+
+function drawTray() {
+  ctx.save();
+  if (!pop(.42, -40, 2)) { ctx.restore(); return; }
+  ctx.fillStyle = 'rgba(10,5,2,.32)'; ctx.beginPath(); ctx.ellipse(-36, 5, 104, 4.5, 0, 0, TAU); ctx.fill();
+  rr(-128, -7, 174, 11, 3.5); fs(STEEL);
+  line(-122, -4.2, 40, -4.2, 'rgba(255,255,255,.3)', 1.3);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let x = -112; x < 36; x += 13) { ctx.moveTo(x, -.8); ctx.lineTo(x + 6, -.8); }
+  ctx.stroke();
+  ctx.restore();
+}
+const spoutP = new Path2D('M 58 -30 C 22 -30 31 -120 28 -200 C 25 -292 12 -326 -12 -326 C -40 -326 -54 -312 -54 -288');
+function drawSpout() {
+  ctx.save();
+  if (!pop(.56, 86, 0)) { ctx.restore(); return; }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = 15.5; ctx.stroke(spoutP);
+  ctx.strokeStyle = BRASS; ctx.lineWidth = 9.5; ctx.stroke(spoutP);
+  ctx.save(); ctx.translate(-1.9, -1.5); ctx.strokeStyle = BRASS_L; ctx.lineWidth = 2.2; ctx.stroke(spoutP); ctx.restore();
+  ctx.restore();
+}
+function drawNozzle() {                                // drawn after the back of the glass, so it shows through a lifted pint
+  ctx.save();
+  if (!pop(.56, 86, 0)) { ctx.restore(); return; }
+  rr(NOZ.x - 9, NOZ.y - 21, 18, 21, 3.5); fs(BRASS_D);
+  line(NOZ.x - 9, NOZ.y - 13, NOZ.x + 9, NOZ.y - 13, INK, 1.8);
+  ctx.fillStyle = BRASS_L; rr(NOZ.x - 5.5, NOZ.y - 10, 3, 7, 1.5); ctx.fill();
+  ctx.restore();
+}
+function drawBody() {
+  ctx.save();
+  if (!pop(.56, 86, 0)) { ctx.restore(); return; }
+  ctx.fillStyle = 'rgba(10,5,2,.32)'; ctx.beginPath(); ctx.ellipse(90, 5, 48, 4.5, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(86, -58, 19, 9, 0, Math.PI, 0); ctx.closePath(); fs('#2c2521');
+  rr(54, -58, 64, 53, 9); fs(BRASS);
+  ctx.fillStyle = BRASS_L; rr(61, -50, 6, 36, 3); ctx.fill();
+  ctx.fillStyle = BRASS_D; rr(104, -50, 8, 36, 4); ctx.fill();
+  line(54, -18, 118, -18, INK, 2);
+  ctx.fillStyle = INK; for (const x of [63, 109]) { ctx.beginPath(); ctx.arc(x, -11.5, 1.7, 0, TAU); ctx.fill(); }
+  rr(46, -8, 80, 12, 3.5); fs(BRASS_D);
+  line(51, -4.6, 121, -4.6, 'rgba(255,236,170,.55)', 1.3);
+  ctx.restore();
+}
+function gripPoint() { const a = pump.ang; return { x: P.x + Math.sin(a) * GRIP, y: P.y - Math.cos(a) * GRIP, a }; }
+function drawArm() {
+  if (T < .95 && !reduce) return;
+  ctx.save();
+  const g = gripPoint(), e = appear(.95), ox = (1 - e) * 190, oy = -(1 - e) * 40;
+  const ca = Math.cos(g.a), sa = Math.sin(g.a);
+  const L = (x, y) => [g.x + ox + x * ca - y * sa, g.y + oy + x * sa + y * ca];
+  const W0 = L(28, 1), C = L(104, -10), Sh = [(400 - originX) / m + 46 + ox, P.y - 262 + oy];
+  const t0 = .4, B = t => [lerp(lerp(W0[0], C[0], t), lerp(C[0], Sh[0], t), t), lerp(lerp(W0[1], C[1], t), lerp(C[1], Sh[1], t), t)];
+  const arm = new Path2D(); arm.moveTo(W0[0], W0[1]); arm.quadraticCurveTo(C[0], C[1], Sh[0], Sh[1]);
+  const b0 = B(t0), c1 = [lerp(C[0], Sh[0], t0), lerp(C[1], Sh[1], t0)];
+  const sleeve = new Path2D(); sleeve.moveTo(b0[0], b0[1]); sleeve.quadraticCurveTo(c1[0], c1[1], Sh[0], Sh[1]);
+  const cA = B(t0 - .035), cB = B(t0 + .04);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // ink first, then fills, so wrist and palm read as one shape
+  ctx.strokeStyle = INK; ctx.lineWidth = 32; ctx.stroke(arm);
+  ctx.save(); ctx.translate(g.x + ox, g.y + oy); ctx.rotate(g.a); rr(-3, -25, 38, 48, 16); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = SKIN; ctx.lineWidth = 26; ctx.stroke(arm);
+  ctx.save(); ctx.translate(g.x + ox, g.y + oy); ctx.rotate(g.a); rr(-3, -25, 38, 48, 16); ctx.fillStyle = SKIN; ctx.fill(); ctx.restore();
+  // rolled, striped sleeve in the pub's colours
+  const light = lum(col.accent) > .58;
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = INK; ctx.lineWidth = 40; ctx.stroke(sleeve);
+  ctx.strokeStyle = rgb(col.accent); ctx.lineWidth = 34; ctx.stroke(sleeve);
+  ctx.setLineDash([5, 10]); ctx.lineDashOffset = -9; ctx.strokeStyle = light ? '#10251d' : CREAM; ctx.stroke(sleeve); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(cA[0], cA[1]); ctx.lineTo(cB[0], cB[1]);
+  ctx.strokeStyle = INK; ctx.lineWidth = 46; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lerp(cA[0], cB[0], .14), lerp(cA[1], cB[1], .14)); ctx.lineTo(lerp(cA[0], cB[0], .86), lerp(cA[1], cB[1], .86));
+  ctx.strokeStyle = CREAM; ctx.lineWidth = 40; ctx.stroke();
+  ctx.restore();
+}
+function drawFingers() {
+  if (T < .95 && !reduce) return;
+  ctx.save();
+  const g = gripPoint(), e = appear(.95);
+  ctx.translate(g.x + (1 - e) * 190, g.y - (1 - e) * 40); ctx.rotate(g.a);
+  const idle = (state === 'full' || state === 'judged') && stT > 2.2 && pump.ph === 'idle';
+  ctx.save(); ctx.translate(15, -25); ctx.rotate(-0.5); rr(-28, -6.2, 30, 12.4, 6.2); fs(SKIN, 2.6); ctx.restore();
+  const LEN = [29, 31.5, 30, 26.5];
+  for (let i = 0; i < 4; i++) {
+    const cyc = (T % 3.2) / 3.2;
+    const up = idle ? Math.pow(Math.max(0, Math.sin(T * 7.5 - i * 1.05)), 10) * smooth(0, .25, cyc) * (1 - smooth(.55, .7, cyc)) : 0;
+    ctx.save(); ctx.translate(15.5, -16.5 + i * 11); ctx.rotate(up * .42);
+    rr(-LEN[i], -5.6, LEN[i], 11.2, 5.6); fs(SKIN, 2.6);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawBadge() {
+  ctx.save();
+  ctx.translate(0, -88); ctx.rotate(clipSw * .16);
+  ctx.scale(Math.max(.04, Math.abs(1 - 2 * (1 - clipFlip))), 1);
+  ctx.beginPath(); ctx.ellipse(0, 0, 41, 39.5, 0, 0, TAU); fs(BRASS);
+  ctx.beginPath(); ctx.ellipse(0, 0, 36.8, 35.3, 0, 0, TAU); ctx.fillStyle = LACQUER; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, 34, 32.5, 0, 0, TAU); ctx.strokeStyle = BRASS_D; ctx.lineWidth = .9; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, 39, 37.5, 0, Math.PI * 1.08, Math.PI * 1.42); ctx.strokeStyle = BRASS_L; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.stroke();
+  harp(.6, -10.8, .96, BRASS, '#0b0807');
+  wordmark(0, 17.6, 50, CREAM, null, 0, 0);
+  ctx.restore();
+}
+function drawHandle() {
+  ctx.save();
+  if (!pop(.56, 86, 0)) { ctx.restore(); return; }
+  ctx.translate(P.x, P.y); ctx.rotate(pump.ang);
+  ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-8.5, -36); ctx.lineTo(8.5, -36); ctx.lineTo(8, 4); ctx.closePath(); fs(BRASS);
+  ctx.fillStyle = BRASS_L; rr(-5.5, -32, 3, 30, 1.5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-7.5, -38); ctx.bezierCurveTo(-8, -92, -12, -140, -11.5, -178); ctx.lineTo(11.5, -178); ctx.bezierCurveTo(12, -140, 8, -92, 7.5, -38); ctx.closePath(); fs(LACQUER);
+  ctx.beginPath(); ctx.moveTo(-3.6, -46); ctx.bezierCurveTo(-4, -92, -7, -136, -6.8, -170); ctx.strokeStyle = LACQUER_L; ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4.6, -50); ctx.bezierCurveTo(5, -92, 7.6, -136, 7.4, -170); ctx.strokeStyle = BRASS_D; ctx.lineWidth = 1.2; ctx.stroke();
+  rr(-10.5, -44, 21, 8.5, 3.5); fs(BRASS);
+  ctx.beginPath(); ctx.ellipse(0, -196, 15, 14.5, 0, 0, TAU); fs(LACQUER);
+  ctx.beginPath(); ctx.arc(0, -196, 9.5, Math.PI * 1.05, Math.PI * 1.5); ctx.strokeStyle = LACQUER_L; ctx.lineWidth = 2.8; ctx.stroke();
+  rr(-13.5, -186, 27, 9.5, 3.8); fs(BRASS);
+  drawBadge();
+  ctx.restore();
+}
+
+function glassXform() {
+  ctx.translate(GX + gx + slideX, GY - lift * 26); ctx.rotate(gRot);
+  if (sq > .001) ctx.scale(1 + sq * .045, 1 - sq * .06);
+}
+let beerP, aboveP;
+function surfacePaths() {
+  const amp = clamp(beer * IH / 26 + .12, 0, 1), y0 = yIn(beer);
+  beerP = new Path2D(); aboveP = new Path2D();
+  for (let i = 0; i < NC; i++) { SY[i] = y0 - wh[i] * amp; i ? beerP.lineTo(colX[i], SY[i]) : beerP.moveTo(colX[i], SY[i]); }
+  beerP.lineTo(XM + 8, SY[NC - 1]); beerP.lineTo(XM + 8, 6); beerP.lineTo(-XM - 8, 6); beerP.lineTo(-XM - 8, SY[0]); beerP.closePath();
+  aboveP.moveTo(-XM - 60, SY[0] + 1.5);
+  for (let i = 0; i < NC; i++) aboveP.lineTo(colX[i], SY[i] + 1.5);
+  aboveP.lineTo(XM + 60, SY[NC - 1] + 1.5); aboveP.lineTo(XM + 60, -520); aboveP.lineTo(-XM - 60, -520); aboveP.closePath();
+}
+const surfY = x => { const f = clamp((x + XM) / (2 * XM), 0, 1) * (NC - 1), i = Math.min(NC - 2, f | 0), t = f - i; return SY[i] * (1 - t) + SY[i + 1] * t; };
+function foamTop(x) {
+  const yT = yIn(beer + foam), wave = (surfY(x) - yIn(beer)) * .5;
+  // Round the head just inside the lip. The glass clip contains every wave peak.
+  const edge = clamp(Math.abs(x) / hwIn(1), 0, 1);
+  const shoulder = 5 * smooth(.92, 1, beer + foam) * edge * edge;
+  return Math.max(RIM + 4, yT) + shoulder + wave;
+}
+/* the surge: fresh nitro stout is all tan cream until the dark settles out from the bottom up */
+function drawSurge() {
+  if (casc <= .01 || beer < .01) return;
+  const yS = yIn(beer), yD = yIn(beer * (1 - Math.pow(casc, 1.35))), H = yD - yS, vis = Math.min(1, casc * 2.6);
+  if (H < 2) return;
+  const tan = new Path2D();
+  tan.moveTo(-70, yS - 40); tan.lineTo(70, yS - 40); tan.lineTo(70, yD);
+  for (let x = 70; x >= -70; x -= 7) tan.lineTo(x, yD + Math.sin(x * .11 + T * 5) * 2.4 + Math.sin(x * .05 - T * 3.1) * 2);
+  tan.closePath();
+  const gf = ctx.createLinearGradient(0, yD - 4, 0, yD + 34);
+  gf.addColorStop(0, `rgba(123,91,63,${.9 * vis})`); gf.addColorStop(1, 'rgba(60,34,22,0)');
+  ctx.fillStyle = gf; ctx.fillRect(-70, yD - 4, 140, 40);
+  ctx.save(); ctx.clip(tan); ctx.globalAlpha = vis;
+  const g = ctx.createLinearGradient(0, yS, 0, yD);
+  g.addColorStop(0, '#dcc59c'); g.addColorStop(.5, TAN); g.addColorStop(1, TAN_D);
+  ctx.fillStyle = g; ctx.fillRect(-70, yS - 40, 140, H + 50);
+  // waves of bubbles appear to roll downwards
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 9; k++) {
+    const p = (T * .46 + k / 9) % 1, yb = yS + p * (H + 26) - 12, a = Math.sin(Math.PI * p);
+    ctx.beginPath(); ctx.moveTo(-66, yb + 11); ctx.quadraticCurveTo(0, yb - 9, 66, yb + 11);
+    ctx.strokeStyle = k % 2 ? `rgba(250,236,204,${.3 * a})` : `rgba(96,66,40,${.26 * a})`; ctx.lineWidth = k % 2 ? 6 : 8; ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,246,222,.85)'; ctx.beginPath();
+  for (const q of MOTES) {
+    const f = ((q.ph + T * q.sp) % 1 + 1) % 1, y = yS + f * H, hw = hwIn(clamp((-BASE - y) / IH, 0, 1)) - 2.5;
+    const x = q.fx * hw + Math.sin(T * 3 + q.w) * 1.3;
+    ctx.moveTo(x + q.r, y); ctx.arc(x, y, q.r, 0, TAU);
+  }
+  ctx.fill();
+  ctx.beginPath();
+  for (const b of bubbles) { ctx.moveTo(b.x + b.r, b.y); ctx.arc(b.x, b.y, b.r, 0, TAU); }
+  ctx.strokeStyle = 'rgba(255,248,226,.8)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+}
+function drawGlassBack() {
+  const e = appear(.72); if (e <= 0) return;
+  ctx.save(); glassXform(); if (e < .999 || T < 1.3) ctx.scale(e, e);
+  const pat = pattern(pubs[lensPub]);
+  // through empty glass the carpet sits a touch off register
+  ctx.save(); ctx.clip(innerP);
+  if (pat) { ctx.save(); ctx.translate(7, -5); ctx.scale(1.06, 1.06); ctx.fillStyle = pat; ctx.fillRect(-90, -280, 180, 300); ctx.restore(); }
+  ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(-80, -270, 160, 280);
+  ctx.restore();
+  if (beer > .002) {
+    ctx.save(); ctx.clip(innerP); ctx.clip(beerP);
+    // ruby-black: a ghost of the carpet, stained ruby, under a body that is very nearly opaque
+    ctx.fillStyle = '#3a0c12'; ctx.fillRect(-80, -270, 160, 280);
+    if (pat) {
+      ctx.save(); ctx.scale(-1.24, 1.24); ctx.fillStyle = pat; ctx.fillRect(-80, -230, 160, 240); ctx.restore();
+      ctx.globalCompositeOperation = 'color'; ctx.fillStyle = '#9a1626'; ctx.fillRect(-80, -270, 160, 280);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.fillStyle = 'rgba(11,4,5,.9)'; ctx.fillRect(-80, -270, 160, 280);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(128,20,32,.34)'; ctx.lineWidth = 20; ctx.stroke(innerP);     // light catching the edges
+    ctx.strokeStyle = 'rgba(176,36,44,.3)'; ctx.lineWidth = 8; ctx.stroke(innerP);
+    drawSurge();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawStream() {
+  if (!slices.length) return;
+  const impactY = GY + yIn(beer);
+  ctx.save(); ctx.lineJoin = 'round';
+  let run = [];
+  const flush = () => {
+    if (run.length > 1) {
+      ctx.beginPath();
+      for (let i = 0; i < run.length; i++) { const q = run[i]; i ? ctx.lineTo(q.x - q.w, q.y) : ctx.moveTo(q.x - q.w, q.y); }
+      for (let i = run.length - 1; i >= 0; i--) { const q = run[i]; ctx.lineTo(q.x + q.w, q.y); }
+      ctx.closePath();
+      ctx.fillStyle = TAN; ctx.fill(); ctx.strokeStyle = TAN_D; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < run.length; i++) { const q = run[i]; i ? ctx.lineTo(q.x - q.w * .35, q.y) : ctx.moveTo(q.x - q.w * .35, q.y); }
+      ctx.strokeStyle = TAN_L; ctx.lineWidth = 1.6; ctx.stroke();
+    } else if (run.length === 1) { const q = run[0]; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.6, q.w), 0, TAU); ctx.fillStyle = TAN; ctx.fill(); }
+    run = [];
+  };
+  for (let i = slices.length - 1; i >= 0; i--) {             // newest (top) first
+    const sl = slices[i];
+    if (sl.w <= 0) { flush(); continue; }
+    const thin = clamp(Math.sqrt(170 / sl.vy) * 1.1, .42, 1);
+    run.push({ x: NOZ.x + Math.sin(sl.y * .045 - T * 11) * .9, y: Math.min(sl.y, impactY), w: sl.w * thin * .5 });
+  }
+  flush();
+  ctx.restore();
+}
+/* the target: a level hairline that sits where the stout has to stop, whatever angle the glass is at */
+function drawHairline() {
+  if (hair < .02) return;
+  const sl = levelSlope(), y0 = yIn(UG), hw = hwRaw(UG) + WALL, yy = x => y0 - x * sl;
+  const hit = verdict === 'nail', pulse = hit ? 1 + .25 * Math.sin(T * 9) * gGlow : 1;
+  ctx.save(); ctx.globalAlpha = hair;
+  ctx.setLineDash([2.5, 3.5]); ctx.lineCap = 'butt';
+  line(-hw + 3, yy(-hw + 3), hw - 3, yy(hw - 3), hit ? 'rgba(248,224,143,.95)' : 'rgba(217,255,79,.6)', 1.1);
+  ctx.setLineDash([]); ctx.lineJoin = 'round';
+  for (const sg of [-1, 1]) {
+    const x = sg * (hw + 4), y = yy(x), w = 9 * pulse, h = 5 * pulse;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sg * w, y - h); ctx.lineTo(x + sg * w, y + h); ctx.closePath();
+    ctx.fillStyle = hit ? BRASS_L : LIME; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.restore();
+}
+/* printed on the front of the glass: harp above, wordmark below, and the G that matters */
+function drawPrint() {
+  harp(.5, yIn(.772), 1.12);
+  wordmark(0, yIn(UG), WM_W, CREAM, INK, 2.3, gGlow);
+}
+function drawFoam() {
+  const foamPx = foam * IH;
+  // lacing left behind as the stout goes down
+  if (laces.length) {
+    for (const l of laces) {
+      if (l.a <= 0) continue;
+      const y0 = yIn(l.u), hw = hwRaw(l.u) + 2, r = seeded(l.seed), yy = x => y0 - x * l.sl;
+      ctx.beginPath(); ctx.moveTo(-hw, yy(-hw) - 1.6); ctx.lineTo(hw, yy(hw) - 1.6);
+      for (let x = hw; x > -hw; x -= 7) ctx.quadraticCurveTo(x - 3.5, yy(x - 3.5) + 2 + r() * 6.5, x - 7, yy(x - 7) + 1.2 + r() * 1.5);
+      ctx.closePath(); ctx.fillStyle = rgb(FOAM_RGB, .5 * l.a); ctx.fill();
+    }
+  }
+  if (foamPx > .6) {
+    const sc = clamp(foamPx / 22, .16, 1) * .5;
+    const hwTop = hwIn(clamp(beer + foam, 0, 1)) - 3;
+    const xm = XM + 6;
+    // tight, creamy underside where head meets stout
+    if (beer > .01) {
+      ctx.fillStyle = FOAM; ctx.beginPath();
+      const hwS = hwIn(clamp(beer, 0, 1));
+      for (const q of SCALLOPS) { const x = q.fx * hwS, r = q.r * clamp(foamPx / 12, .4, 1), y = surfY(x) - r * .35 + Math.sin(T * 1.6 + q.ph) * .3; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+      ctx.fill();
+    }
+    ctx.save(); ctx.clip(aboveP);
+    const top = new Path2D(), body = new Path2D(), circ = new Path2D();
+    const NS = 28;
+    for (let i = 0; i <= NS; i++) { const x = -xm + 2 * xm * i / NS, y = foamTop(x); if (i) { top.lineTo(x, y); body.lineTo(x, y); } else { top.moveTo(x, y); body.moveTo(x, y); } }
+    body.lineTo(xm, 10); body.lineTo(-xm, 10); body.closePath();
+    for (const b of BUMPS) { const x = b.fx * hwTop, r = b.r * sc, y = foamTop(x) + r * .72 + Math.sin(T * 1.1 + b.ph) * .4 * sc; circ.moveTo(x + r, y); circ.arc(x, y, r, 0, TAU); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 5.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.stroke(circ); ctx.stroke(top);
+    ctx.fillStyle = FOAM; ctx.fill(body); ctx.fill(circ);
+    if (foamPx > 12) {
+      ctx.fillStyle = FOAM_SH; ctx.beginPath();
+      for (const q of PORES) { const x = q.fx * (hwTop - 6), yt = foamTop(x), yb = surfY(x), y = lerp(yt, yb, q.fy); if (yb - yt > 9) { ctx.moveTo(x + q.r, y); ctx.arc(x, y, q.r, 0, TAU); } }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (const d of drops) {
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU);
+    ctx.fillStyle = FOAM; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+
+function drawGlassFront() {
+  const e = appear(.72); if (e <= 0) return;
+  ctx.save(); glassXform(); if (e < .999 || T < 1.3) ctx.scale(e, e);
+  ctx.save();
+  ctx.clip(innerP);
+  drawFoam();
+  ctx.restore();
+  drawHairline();
+  drawPrint();
+  // the glass itself
+  const hb = hwRaw(0) + WALL;
+  ctx.beginPath(); ctx.moveTo(-hb + 6, 0); ctx.quadraticCurveTo(-hb, 0, -hb, -6); ctx.lineTo(-hb, -BASE); ctx.lineTo(hb, -BASE); ctx.lineTo(hb, -6); ctx.quadraticCurveTo(hb, 0, hb - 6, 0); ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,.36)'; ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; rr(-hb + 9, -BASE + 4, hb * 1.1, 3.2, 1.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-hwIn(.04), yIn(.04)); ctx.quadraticCurveTo(-hwIn(0) - 2, -BASE, -hwIn(0) + 3, -BASE); ctx.lineTo(hwIn(0) - 3, -BASE); ctx.quadraticCurveTo(hwIn(0) + 2, -BASE, hwIn(.04), yIn(.04));
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); for (let i = 0; i <= 30; i++) { const u = lerp(.1, .9, i / 30); const x = -(hwRaw(u) - 7.5), y = yIn(u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3.6; ctx.stroke();
+  ctx.beginPath(); for (let i = 0; i <= 8; i++) { const u = lerp(.93, .965, i / 8); const x = -(hwRaw(u) - 7.5), y = yIn(u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  ctx.beginPath(); for (let i = 0; i <= 16; i++) { const u = lerp(.66, .9, i / 16); const x = hwRaw(u) - 6.5, y = yIn(u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.strokeStyle = 'rgba(255,255,255,.32)'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(outerP);
+  ctx.restore();
+}
+function drawBits() {
+  ctx.lineCap = 'round';
+  for (const k of ticks) {
+    if (k.life < 0) continue;
+    const p = k.life / k.max, r0 = k.r0 + p * 14, r1 = r0 + k.len * (1 - p * .7);
+    const x0 = k.x + Math.cos(k.a) * r0, y0 = k.y + Math.sin(k.a) * r0, x1 = k.x + Math.cos(k.a) * r1, y1 = k.y + Math.sin(k.a) * r1;
+    line(x0, y0, x1, y1, INK, 6.4); line(x0, y0, x1, y1, k.gold ? BRASS_L : CREAM, 3.2);
+  }
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const k = s * dpr;
+  ctx.setTransform(k * m, 0, 0, k * m, originX * k, originY * k);
+  surfacePaths();
+  drawTray();
+  drawSpout();
+  drawArm();
+  drawHandle();
+  drawBody();
+  drawFingers();
+  drawGlassBack();
+  drawNozzle();
+  drawStream();
+  drawGlassFront();
+  drawBits();
+}
+
+/* ───────── input ───────── */
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let motionOn = false, gravityReady = false, lpx = 0, lpy = 0, lpz = 0;
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity, a = e.acceleration;
+  const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+  const cos = Math.cos(angle), sin = Math.sin(angle), sign = iOS ? -1 : 1;
+  let ax, ay, az;
+  if (g && Number.isFinite(g.x) && Number.isFinite(g.y)) {
+    const z = Number.isFinite(g.z) ? g.z : 0;
+    const x = (g.x * cos + g.y * sin) * sign, y = g.y * cos - g.x * sin;
+    devTiltT = Math.hypot(x, y) > 3.5 ? clamp(Math.atan2(-x, Math.abs(y)), -.38, .38) : 0;
+    if (!gravityReady) { lpx = g.x; lpy = g.y; lpz = z; gravityReady = true; }
+    lpx = lerp(lpx, g.x, .12); lpy = lerp(lpy, g.y, .12); lpz = lerp(lpz, z, .12);
+    ax = g.x - lpx; ay = g.y - lpy; az = z - lpz;
+  }
+  if (a && Number.isFinite(a.x) && Number.isFinite(a.y)) {
+    ax = a.x; ay = a.y; az = Number.isFinite(a.z) ? a.z : 0;
+  }
+  if (ax === undefined) return;
+  const sideways = clamp((ax * cos + ay * sin) * sign, -30, 30);
+  for (let i = 0; i < NC; i++) wv[i] -= sideways * (colX[i] / XM) * .9;
+  const mag = Math.hypot(ax, ay, az);
+  if (mag > 15) shake(clamp(mag / 22, .8, 1.5));
+}
+function enableMotion() {
+  if (motionOn || typeof window.DeviceMotionEvent === 'undefined') return;
+  const attach = () => { if (motionOn) return; motionOn = true; window.addEventListener('devicemotion', onMotion, { passive: true }); };
+  if (typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') attach(); }).catch(() => {});
+  else attach();
+}
+if (typeof window.DeviceMotionEvent !== 'undefined') {
+  if (typeof DeviceMotionEvent.requestPermission !== 'function') enableMotion();
+  else if (isEmbedded) {
+    // Parent requested motion permission on the launch tap; attach immediately so tilt works right away on iOS
+    motionOn = true;
+    window.addEventListener('devicemotion', onMotion, { passive: true });
+  }
+}
+
+const ptr = { id: null, x0: 0, y0: 0, t0: 0, moved: 0, lastX: 0, lastT: 0 };
+panel.addEventListener('pointerdown', e => {
+  if (e.target.closest('#card') || (e.pointerType === 'mouse' && e.button !== 0) || ptr.id !== null) return;
+  ptr.id = e.pointerId; ptr.x0 = ptr.lastX = e.clientX; ptr.y0 = e.clientY; ptr.t0 = ptr.lastT = performance.now(); ptr.moved = 0;
+  try { panel.setPointerCapture(e.pointerId); } catch (err) {}
+  press();
+});
+panel.addEventListener('pointermove', e => {
+  if (e.pointerId !== ptr.id) return;
+  const now = performance.now(), dx = e.clientX - ptr.x0;
+  ptr.moved = Math.max(ptr.moved, Math.hypot(dx, e.clientY - ptr.y0));
+  if (ptr.moved > 8 && state !== 'drinking' && state !== 'full' && state !== 'judging') {
+    dragT = clamp(dx / s * .3, -16, 16);
+    const v = (e.clientX - ptr.lastX) / Math.max(1, now - ptr.lastT) * 1000 / s;
+    if (Math.abs(v) > 1500 && state !== 'judged') shake(1);
+  }
+  ptr.lastX = e.clientX; ptr.lastT = now;
+});
+const release = e => {
+  if (e.pointerId !== ptr.id) return;
+  ptr.id = null; dragT = 0;
+  if (e.type === 'pointerup') enableMotion();
+  unpress(e.type === 'pointerup' && ptr.moved <= 8 && performance.now() - ptr.t0 < 600);
+};
+panel.addEventListener('pointerup', release);
+panel.addEventListener('pointercancel', release);
+panel.addEventListener('contextmenu', e => e.preventDefault());
+panel.addEventListener('click', () => enableMotion(), { once: true });
+let keyDown = false;
+window.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const onBtn = e.target instanceof HTMLButtonElement;
+  if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); if (!e.repeat && !keyDown) { keyDown = true; press(); } }
+  else if (e.key === 'Escape' && isEmbedded) { window.parent?.postMessage({ type: 'close-split-g' }, '*'); return; }
+  else if (e.repeat) return;
+  else if (e.key === 'ArrowRight' && pubs.length > 1) setPub(requestedPub + 1);
+  else if (e.key === 'ArrowLeft' && pubs.length > 1) setPub(requestedPub - 1);
+  else if (e.key === 's' || e.key === 'S') shake(1);
+});
+window.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && keyDown) { keyDown = false; unpress(true); } });
+window.addEventListener('blur', () => { keyDown = false; if (pressed) unpress(false); });
+card.addEventListener('click', e => {
+  if (pubs.length <= 1) return;
+  const b = e.target.closest('button');
+  setPub(b ? +b.dataset.i : requestedPub + 1);
+});
+
+/* ───────── boot ───────── */
+if (pubs.length > 1) {
+  pubs.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.i = i; b.title = `${p.name}, ${p.town}`;
+    b.setAttribute('aria-label', `${p.name}, ${p.town}: ${p.label}`); b.setAttribute('aria-pressed', 'false');
+    b.style.backgroundColor = p.colors[0];
+    b.style.backgroundImage = `url("${p.file}")`;
+    swEl.appendChild(b);
+  });
+} else {
+  swEl.style.display = 'none';
+  card.style.cursor = 'default';
+}
+layout();
+window.addEventListener('resize', layout);
+if (document.fonts && document.fonts.load) { for (const f of ['600 18px "Fraunces Sign"', '800 20px "Fraunces"', 'italic 600 30px "Fraunces"', '700 10px "DM Sans"']) document.fonts.load(f, 'GUINNESS').catch(() => {}); }
+fillCard(pubs[0]);
+setPub(0, true);
+say('You found the bar.', '');
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (dt > 0) update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* small handle for the host page (and for poking at it from the console) */
+window.spoonsPint = {
+  act, shake, setPub, press, release: () => unpress(false), next: () => setPub(requestedPub + 1),
+  setTilt(rad) { devTiltT = clamp(rad, -0.42, 0.42); devTilt = devTiltT; },
+  get state() { return state; },
+  get level() { return beer; },
+  get target() { return UG; },
+  get verdict() { return verdict; },
+  skip(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) update(1 / 60); draw(); }
+};
+})();
+</script>
+</body>
+</html>

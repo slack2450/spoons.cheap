@@ -1,0 +1,955 @@
+{
+  "meta": {
+    "description": "Canonical Wetherspoons drink name aliases for deduplicating menu snapshots across pubs and time.",
+    "updatedAt": "2026-11-23",
+    "normalization": [
+      "Case-fold and remove Unicode combining accents and apostrophes.",
+      "Treat dashes, slashes, colons, periods, commas, parentheses and square brackets as word separators. Expand & to and and bros to brothers.",
+      "Resolve the full normalized name against the reviewed groups. Serving, vintage, strength, age, style and flavour descriptors have product-specific mappings."
+    ]
+  },
+  "groups": [
+    {
+      "canonical": "Antica Sambuca",
+      "aliases": [
+        "Antica Sambuca Classic"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Au Vodka Strawberry burst",
+      "aliases": [
+        "Au Vodka strawberry burst"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Batemans Salem Dark Fruits Porter",
+      "aliases": [
+        "Batemans - Dark Fruits Porter",
+        "Batemans - Salem Dark Fruits"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Both pint entries contain 2.4992 units. The brewer uses both Salem Dark Fruits Porter and Dark Fruits Porter for its 4.4% beer.",
+      "source": "https://www.batemansbrewery.co.uk/our-beers/dark-fruits-porter/"
+    },
+    {
+      "canonical": "Bathtub Gin",
+      "aliases": [
+        "Bathtub gin"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Birmingham Bitter Brummie",
+      "aliases": [
+        "Birmingham - Bitter Brummie"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Birmingham Stout Brummie",
+      "aliases": [
+        "Birmingham - Stout Brummie"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Blue Moon",
+      "aliases": [
+        "Blue Moon Belgian Style Wheat Ale",
+        "Blue Moon Belgian-style wheat ale"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Bombay Bramble",
+      "aliases": [
+        "Bombay Bramble Gin Blackberry & Raspberry"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Brehon Brewhouse Apollo IPA",
+      "aliases": [
+        "Brehon Brewhouse - Apollo IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Brightside Maverick IPA",
+      "aliases": [
+        "Brightside - Maverick IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Broadwood's Folly",
+      "aliases": [
+        "Broadwoods Folly"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Broughton Hopo Session IPA",
+      "aliases": [
+        "Broughton Session IPA",
+        "Broughton - Hopo Session IPA"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "1.9 units per 500 ml or 1.0792 per half pint at 3.8%. The brewer uses Hopo Session IPA for its bottled beer.",
+      "source": "https://broughtonales.co.uk/beer-cocktails/"
+    },
+    {
+      "canonical": "Broughton Old Jock Ale",
+      "aliases": [
+        "Broughton - Old Jock Ale"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Burning Sky Arise",
+      "aliases": [
+        "Burning Sky - Arise"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "BuzzBallz Berry Cherry Limeade",
+      "aliases": [
+        "BuzzBallz Berry cherry limeade"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Camerons Röad Crew",
+      "aliases": [
+        "Camerons - Röad Crew"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Chambord Black Raspberry Liqueur",
+      "aliases": [
+        "Chambord Black Raspberry liqueur"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Corona Extra",
+      "aliases": [
+        "Corona"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Both labels have a 1.485-unit serving."
+    },
+    {
+      "canonical": "Disaronno Amaretto",
+      "aliases": [
+        "Disaronno amaretto"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "East London Pale",
+      "aliases": [
+        "East London - Pale"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "East London Two Swans",
+      "aliases": [
+        "East London Two Swans New England pale ale"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "Both entries contain 2.024 units."
+    },
+    {
+      "canonical": "Exmoor Gold",
+      "aliases": [
+        "Exmoor - Gold"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Fierce IPA",
+      "aliases": [
+        "Fierce - Fierce IPA"
+      ],
+      "reason": "duplicate_brewery_prefix"
+    },
+    {
+      "canonical": "Fireball Cinnamon Whisky Liqueur",
+      "aliases": [
+        "Fireball Cinnamon Whisky liqueur",
+        "Fireball cinnamon whisky liqueur"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Flack Manor Catcher Pale Ale",
+      "aliases": [
+        "Flack Manor - Catcher",
+        "Flack Manor - Catcher Pale Ale"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Catcher is the named pale ale. The pint entries correspond to 4.4% and 4.5% respectively.",
+      "source": "https://www.jdwetherspoon.com/wp-content/uploads/2025/07/Craft-and-ale-tasting-notes-Jul-Sep-2025.pdf"
+    },
+    {
+      "canonical": "Flävar blueberry & Lemon",
+      "aliases": [
+        "Flävar blueberry & lemon"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Flävar Salted Caramel",
+      "aliases": [
+        "Flävar Salted Caramel Schnapps",
+        "Flävar salted caramel",
+        "Flävar Salted caramel schnapps"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Fuggle Bunny 24 Carrot",
+      "aliases": [
+        "Fuggle Bunny - 4 - 24 Carrot",
+        "Fuggle Bunny - 24 Carrot"
+      ],
+      "reason": "numbered_menu_name",
+      "evidence": "Both names have a 3.408-unit pint."
+    },
+    {
+      "canonical": "Fuller’s London Pride",
+      "aliases": [
+        "Fuller’s - London Pride"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Grant Burge Barossa Ink Shiraz",
+      "aliases": [
+        "Shiraz - Grant Burge Barossa Ink"
+      ],
+      "reason": "word_order",
+      "evidence": "3.5 and 3.625 units per glass correspond to 10.5 and 10.875 units per bottle."
+    },
+    {
+      "canonical": "Greene King Abbot Ale",
+      "aliases": [
+        "Abbot Ale"
+      ],
+      "reason": "brewery_prefix_omitted"
+    },
+    {
+      "canonical": "Greene King Abbot Reserve",
+      "aliases": [
+        "Greene King - Abbot Reserve"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Greene King IPA",
+      "aliases": [
+        "Greene King - IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Greene King Ruddles Best",
+      "aliases": [
+        "Greene King - Ruddles",
+        "Ruddles Best"
+      ],
+      "reason": "short_menu_name"
+    },
+    {
+      "canonical": "Harviestoun Bitter & Twisted",
+      "aliases": [
+        "Harviestoun - Bitter & Twisted"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Harviestoun Schiehallion",
+      "aliases": [
+        "Harviestoun - Schiehallion"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Healeys Rattler Berry Cyder",
+      "aliases": [
+        "Healeys Berry Rattler"
+      ],
+      "reason": "word_order",
+      "evidence": "Both berry entries have a 2-unit serving."
+    },
+    {
+      "canonical": "Healeys Rattler Pear",
+      "aliases": [
+        "Healeys Pear Rattler"
+      ],
+      "reason": "word_order",
+      "evidence": "Both pear entries have a 2-unit serving."
+    },
+    {
+      "canonical": "Hogs Back Hazy Hog",
+      "aliases": [
+        "Hogsback Hazy Hog",
+        "Hogs Back Hazy Hog cloudy English cider"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Both have a 2.5-unit serving. The brewer lists Hazy Hog as its 5% cloudy English cider.",
+      "source": "https://hogsback.co.uk/pages/hogs-back-brewery-trade"
+    },
+    {
+      "canonical": "Hogs Back Surrey Nirvana",
+      "aliases": [
+        "Hogs Back - Session IPA",
+        "Hogs Back - Surrey Nirvana"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Both cask entries have 2.272 and 1.136 units (4%). The brewer lists Surrey Nirvana as its 4% session IPA and Hog IPA as 4.5%.",
+      "source": "https://hogsback.co.uk/pages/hogs-back-brewery-trade"
+    },
+    {
+      "canonical": "Hooch",
+      "aliases": [
+        "Hooch Lemon"
+      ],
+      "reason": "short_menu_name"
+    },
+    {
+      "canonical": "Indian IPA",
+      "aliases": [
+        "Indian - IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Innis & Gunn Mangoes on the Run IPA",
+      "aliases": [
+        "Innis & Gunn Mangoes On The Run"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "2.2 units per 440 ml and 2.84 per pint at 5%."
+    },
+    {
+      "canonical": "Innis&Gunn Session IPA",
+      "aliases": [
+        "Innis & Gunn - Session IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Inveralmond Ossian Golden Ale",
+      "aliases": [
+        "Inveralmond - Ossian"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "Both have a 2.3288-unit pint. The producer describes Ossian as a 4.1% golden ale.",
+      "source": "https://innisandgunn.com/our-products/"
+    },
+    {
+      "canonical": "Isle of Skye Black",
+      "aliases": [
+        "Isle Of Skye - Black"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Jose Cuervo Especial Silver",
+      "aliases": [
+        "Jose Cuervo Especial Silver tequila",
+        "Jose Cuervo Especial tequila silver"
+      ],
+      "reason": "word_order",
+      "evidence": "All three names specify Silver. The generic Especial and Gold labels are separate."
+    },
+    {
+      "canonical": "Kirkby Lonsdale Devils Bridge IPA",
+      "aliases": [
+        "Kirkby Lonsdale - Devils Bridge IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond Bonnie & Blonde",
+      "aliases": [
+        "Loch Lomond - Bonnie & Blonde"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond Lost In Mosaic",
+      "aliases": [
+        "Loch Lomond - Lost in Mosaic"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond Silkie Stout",
+      "aliases": [
+        "Loch Lomond - Silkie Stout"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond Southern Summit",
+      "aliases": [
+        "Loch Lomond - Southern Summit"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond The Gloaming",
+      "aliases": [
+        "Loch Lomond - The Gloaming"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Loch Lomond West Highland Way",
+      "aliases": [
+        "Loch Lomond - West Highland Way"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Mad Squirrel $umo",
+      "aliases": [
+        "Mad Squirrel Sumo American Pale Ale"
+      ],
+      "reason": "stylized_spelling",
+      "evidence": "2.068 units per 440 ml and 2.6696 per pint at 4.7%."
+    },
+    {
+      "canonical": "Mad Squirrel Hopfest Pale Ale",
+      "aliases": [
+        "Mad Squirrel Hopfest"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "1.672 units per 440 ml and 2.1584 per pint at 3.8%."
+    },
+    {
+      "canonical": "Magners Original",
+      "aliases": [
+        "Bulmers Irish cider"
+      ],
+      "reason": "regional_brand_name",
+      "evidence": "Both have 2.556 units (4.5% pint). The Irish Bulmers trademark is specific to the Clonmel cider. The separate GB Bulmers Original label has its own identity.",
+      "source": "https://magners.com/uk/our-story"
+    },
+    {
+      "canonical": "Marston’s Wainwright Gold",
+      "aliases": [
+        "Thwaites - Wainwright Blonde",
+        "Marston’s - Wainwright Gold"
+      ],
+      "reason": "former_brewery_name",
+      "evidence": "The Wainwright brand transferred from Thwaites to Marston’s. Both cask entries have identical pint and half-pint units at 4.1%.",
+      "source": "https://www.carlsbergmarstons.co.uk/products/wainwright/wainwright-gold/"
+    },
+    {
+      "canonical": "Maxim Double Maxim",
+      "aliases": [
+        "Maxim - Double Maxim"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Milestone Hammerhead Stout",
+      "aliases": [
+        "Milestone - Hammer Head Stout",
+        "Milestone - Hammerhead Stout"
+      ],
+      "reason": "word_spacing",
+      "evidence": "Both pint and half-pint values match at 5.6%."
+    },
+    {
+      "canonical": "Milestone Raspberry Wheat Beer",
+      "aliases": [
+        "Milestone - Raspberry Wheat Beer"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Moët & Chandon Impérial Brut Champagne",
+      "aliases": [
+        "Moët & Chandon Impérial Brut Champagne NV",
+        "Moët & Chandon Imperial Brut Champagne"
+      ],
+      "reason": "non_vintage_label"
+    },
+    {
+      "canonical": "Moorhouse’s Quintessent",
+      "aliases": [
+        "Moorhouse’s - Quintessant",
+        "Moorhouse’s - Quintessent"
+      ],
+      "reason": "spelling_typo",
+      "evidence": "Both pint and half-pint values match at 4.8%. The festival programme gives the spelling Quintessent.",
+      "source": "https://www.jdwetherspoon.com/wp-content/uploads/2025/08/Autumn-2025-beer-festival-news.pdf"
+    },
+    {
+      "canonical": "Oakham Citra",
+      "aliases": [
+        "Oakham - Citra"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Oakham Green Devil IPA",
+      "aliases": [
+        "Oakham - Green Devil IPA"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Portobello Market Porter",
+      "aliases": [
+        "Portobello - Market Porter"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Portobello Stiff Lip",
+      "aliases": [
+        "Portobello - Stiff Lip"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Pulp Tequila Sunrise",
+      "aliases": [
+        "Celtic Marches Tequila Sunrise"
+      ],
+      "reason": "producer_brand_name",
+      "evidence": "Pulp is the Celtic Marches cider range. The two servings are a 3.4% pint and half pint.",
+      "source": "https://www.jdwetherspoon.com/wp-content/uploads/2025/06/Cider-Festival-Summer-2025-tasting-notes-web.pdf"
+    },
+    {
+      "canonical": "Redemption Big Chief IPA",
+      "aliases": [
+        "Redemption - Big Chief"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "2.75 units per 500 ml and 3.124 per pint at 5.5%."
+    },
+    {
+      "canonical": "Rooster's Baby-Faced Assassin",
+      "aliases": [
+        "Rooster’s Baby Faced Assassin"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Rooster’s Easy Going Assassin",
+      "aliases": [
+        "Rooster’s - Easy-Going Assassin"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Rudgate Jorvik Blonde",
+      "aliases": [
+        "Rudgate - Jorvik Blonde"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Rudgate York Chocolate Stout",
+      "aliases": [
+        "Rudgate - York Chocolate Stout"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Sambrook’s Lavender Hill",
+      "aliases": [
+        "Sambrook’s - Lavender Hill"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Sandford Orchards Devon Red",
+      "aliases": [
+        "Sandfords Orchards Devon Red"
+      ],
+      "reason": "spelling_typo"
+    },
+    {
+      "canonical": "Sandford Orchards The General",
+      "aliases": [
+        "The General"
+      ],
+      "reason": "brewery_prefix_omitted",
+      "evidence": "4.2 units per 500 ml and 4.7712 per pint match the producer’s 8.4% vat-aged cider.",
+      "source": "https://www.sandfordorchards.co.uk/product/the-general/"
+    },
+    {
+      "canonical": "Sheppy’s Blackberry & Elderflower",
+      "aliases": [
+        "Sheppys Cider With Blackberry & Elderflower",
+        "Sheppys Blackberry & Elderflower"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "2 units per 500 ml and 2.272 per pint at 4%."
+    },
+    {
+      "canonical": "Sheppy’s Farmhouse Draught Cider",
+      "aliases": [
+        "Sheppy Farmhouse Draught",
+        "Sheppys Farmhouse Draught Cider"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "Both have a 3.408-unit pint. Classic Draught has a different name and strength."
+    },
+    {
+      "canonical": "Sheppy's Orchard Dew",
+      "aliases": [
+        "Sheppys Orchard Dew"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Sheppy’s Raspberry Cider",
+      "aliases": [
+        "Sheppys Cider With Raspberry",
+        "Sheppys Raspberry Cider"
+      ],
+      "reason": "word_order",
+      "evidence": "Both entries have a 2.272-unit pint."
+    },
+    {
+      "canonical": "Smirnoff",
+      "aliases": [
+        "Smirnoff Red"
+      ],
+      "reason": "short_menu_name"
+    },
+    {
+      "canonical": "Smirnoff Mango & Passionfruit Twist",
+      "aliases": [
+        "Smirnoff Mango & Passionfruit"
+      ],
+      "reason": "short_menu_name"
+    },
+    {
+      "canonical": "Stewart Edinburgh Gold",
+      "aliases": [
+        "Stewart - Edinburgh Gold"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Strika",
+      "aliases": [
+        "Strika Herbal Liqueur"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Stu Brew Lab Session",
+      "aliases": [
+        "Stu Brew - Lab Session"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Tanqueray Gin",
+      "aliases": [
+        "Tanqueray"
+      ],
+      "reason": "short_menu_name"
+    },
+    {
+      "canonical": "Teresa Rizzi Prosecco DOC",
+      "aliases": [
+        "Glass of Teresa Rizzi Prosecco DOC"
+      ],
+      "reason": "serving_format_prefix",
+      "evidence": "Both entries have a 1.925-unit serving. The Frizzante has a different label and units."
+    },
+    {
+      "canonical": "Thatchers Stan’s Cheddar Valley",
+      "aliases": [
+        "Stan’s Cheddar Valley",
+        "Thatchers Stan's Cheddar Valley",
+        "Thatchers Stans Cheddar Valley"
+      ],
+      "reason": "brewery_prefix_omitted",
+      "evidence": "Both entries have 3.408 and 1.704 units."
+    },
+    {
+      "canonical": "Thistly Cross Original",
+      "aliases": [
+        "Thistly Cross Original Cider"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Thistly Cross Whisky Cask",
+      "aliases": [
+        "Thistly Cross Whisky Cask cider",
+        "Whisky Cask"
+      ],
+      "reason": "trailing_descriptor",
+      "evidence": "The short and branded draught names have identical pint and half-pint values at 6.7%. The 3.35-unit bottle matches the listed 500 ml format.",
+      "source": "https://www.thistlycrosscider.co.uk/products/whisky-cask-cider-bottle"
+    },
+    {
+      "canonical": "Thornbridge AM:PM",
+      "aliases": [
+        "Thornbridge - AM:PM"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Thornbridge Jaipur",
+      "aliases": [
+        "Jaipur",
+        "Thornbridge - Jaipur"
+      ],
+      "reason": "brewery_prefix_omitted"
+    },
+    {
+      "canonical": "Titanic Capuccino Stout",
+      "aliases": [
+        "Titanic - Capuccino Stout"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Titanic Chocolate & Vanilla Stout",
+      "aliases": [
+        "Titanic - Chocolate & Vanilla Stout"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Titanic Plum Porter",
+      "aliases": [
+        "Titanic - Plum Porter"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Tommy's Margarita",
+      "aliases": [
+        "Tommy’s Margarita"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Tring Death Or Glory",
+      "aliases": [
+        "Tring - Death Or Glory"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Tyskie",
+      "aliases": [
+        "Tyskie Gronie"
+      ],
+      "reason": "trailing_descriptor"
+    },
+    {
+      "canonical": "Weetwood Oregon Pale",
+      "aliases": [
+        "Weetwood - Oregon Pale"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Wilde Child Eye of the Tiger",
+      "aliases": [
+        "Wilde Child - Eye of the Tiger"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Wilde Child Humble Beginnings",
+      "aliases": [
+        "Wilde Child - Humble Beginnings"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Williams Brothers Birds And Bees",
+      "aliases": [
+        "Williams Bros. - Birds And Bees"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Williams Brothers Che Guava GF Lager",
+      "aliases": [
+        "Williams Brothers Che Guava Gf Lager"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Williams Brothers Joker IPA",
+      "aliases": [
+        "Williams Brothers Joker IPA Can",
+        "Williams Bros Joker IPA",
+        "Williams Bros. - Joker IPA"
+      ],
+      "reason": "serving_format_suffix"
+    },
+    {
+      "canonical": "Williams Brothers Seven Giraffes",
+      "aliases": [
+        "Williams Bros. - Seven Giraffes"
+      ],
+      "reason": "menu_typography"
+    },
+    {
+      "canonical": "Williams Brothers Tin Man",
+      "aliases": [
+        "William Bros Brewing Co Tin Man"
+      ],
+      "reason": "brewery_name_variation",
+      "evidence": "2.75 units per 500 ml and 3.124 per pint at 5.5%."
+    },
+    {
+      "canonical": "XIX Vodka Gumball Orange",
+      "aliases": [
+        "XIX Gumball orange"
+      ],
+      "reason": "short_menu_name",
+      "evidence": "0.9375, 1.3125 and 1.875 units are 25, 35 and 50 ml at 37.5%."
+    },
+    {
+      "canonical": "Zymurgorium Realm of the Unicorn Gin Liqueur",
+      "aliases": [
+        "Zymurgorium Realm of the Unicorn gin liqueur"
+      ],
+      "reason": "menu_typography"
+    }
+  ],
+  "reviewedSeparately": [
+    {
+      "names": [
+        "Healeys Rattler Cyder",
+        "Healeys Rattler Original",
+        "Rattler Cornish Cloudy Cyder"
+      ],
+      "reason": "Healeys lists a 4.8% keg separately from Original. The short Cyder entry has a 4.8% pint. Cornish Cloudy Cyder occurs at multiple strengths and the export does not identify one expression across all its servings.",
+      "source": "https://healeyscyder.co.uk/shop/wp-content/uploads/2021/04/Healeys-Cornish-Cyder-Farm-Product-Guide-2021-22.pdf"
+    },
+    {
+      "names": [
+        "Adnams - Broadside",
+        "Adnams - Broadside Original"
+      ],
+      "reason": "2.6696 and 3.408 units per pint. The brewery describes distinct recipes for the weaker cask and stronger original Broadside.",
+      "source": "https://adnams.co.uk/blogs/journal/celebrating-50-years-of-broadside"
+    },
+    {
+      "names": [
+        "Hook Norton - Haymaker",
+        "Haymaker"
+      ],
+      "reason": "The branded entry has a 5% pint and the bare entry a 6% pint. The export gives no producer for the latter."
+    },
+    {
+      "names": [
+        "Edinburgh Gin Raspberry",
+        "Edinburgh Gin Raspberry Liqueur"
+      ],
+      "reason": "The former has a 2-unit serving and the latter a 1-unit serving. The producer sells a 20% raspberry liqueur. The export does not establish that these are the same product.",
+      "source": "https://www.edinburghgin.com/5cl-triple-liqueur-gift-pack"
+    },
+    {
+      "names": [
+        "Limoncello",
+        "Limoncello Di Capri"
+      ],
+      "reason": "Both list 0.75 units, but the generic menu label supplies no producer and Wetherspoon also serves Isolabella Limoncello.",
+      "source": "https://www.jdwetherspoon.com/wp-content/uploads/2026/03/WNEWS-Spring-summer-2026.pdf"
+    },
+    {
+      "names": [
+        "Glenfiddich",
+        "Glenfiddich 12-year-old",
+        "Glenfiddich 15-year-old",
+        "Glenfiddich 18-year-old"
+      ],
+      "reason": "A 2-unit double occurs across multiple ages. The bare label omits the age."
+    },
+    {
+      "names": [
+        "Jose Cuervo Especial Tequila",
+        "Jose Cuervo Especial Silver",
+        "Jose Cuervo Especial tequila gold"
+      ],
+      "reason": "Gold and Silver both occur at 0.95 units. The generic label omits the expression."
+    },
+    {
+      "names": [
+        "Sandford Orchards",
+        "Sandford Orchards Sandford Reserve"
+      ],
+      "reason": "3.7 units would fit a 500 ml bottle of the 7.4% Reserve, but the generic name supplies neither expression nor serving size."
+    },
+    {
+      "names": [
+        "Sandford Orchards Devon Mist",
+        "Sandford Orchards Devon Red",
+        "Sandford Orchards Devon Red Zero"
+      ],
+      "reason": "Mist and Red are named expressions. Zero is a low-alcohol product."
+    },
+    {
+      "names": [
+        "Byatts Hop Lab Pale Ale",
+        "Byatt’s - HopLab IPA"
+      ],
+      "reason": "The packaged pale ale fits 4.4% and the draught half pint fits 5.2%."
+    },
+    {
+      "names": [
+        "Fierce Fierce Hazy IPA",
+        "Fierce IPA"
+      ],
+      "reason": "The brewer lists more than one 5% IPA, including the hazy Fancy Juice. Equal can units cannot establish identity.",
+      "source": "https://fiercebeer.com/products/vegan-gluten-free-starter-pack"
+    },
+    {
+      "names": [
+        "Wilde Child Brownie Hunter",
+        "Wilde Child Brownie Slayer"
+      ],
+      "reason": "Both have 2.156-unit servings. The producer identifies Slayer specifically as lactose-free. The labels do not establish a shared recipe.",
+      "source": "https://www.wildechildbrewing.co.uk/product/brownie-slayer/"
+    },
+    {
+      "names": [
+        "Nottingham - EPA",
+        "Magpie - Nottingham EPA"
+      ],
+      "reason": "Pint strength matches, but the export does not establish recipe continuity between producers."
+    },
+    {
+      "names": [
+        "Magpie - Trent Bridge Ale",
+        "Nottingham - Trent Bridge Ale"
+      ],
+      "reason": "The pub and strength fit a house ale. Producer and recipe continuity are unconfirmed."
+    },
+    {
+      "names": [
+        "BuzzBallz Tequila 'Rita",
+        "BuzzBallz Lime 'rita"
+      ],
+      "reason": "Identical 2.7-unit servings do not establish the same base spirit."
+    }
+  ]
+}
