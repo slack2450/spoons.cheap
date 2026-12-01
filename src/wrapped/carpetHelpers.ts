@@ -1,7 +1,8 @@
 import type { PubCarpet, PubFloor } from './types';
 
 const CARPETS_ASSETS_BASE = (
-  (import.meta.env?.VITE_CARPETS_ASSETS_URL as string | undefined) || '/carpet-assets'
+  (import.meta.env?.VITE_CARPETS_ASSETS_URL as string | undefined) ||
+  (import.meta.env?.PROD ? 'https://assets.spoonscarpets.com' : '/carpet-assets')
 ).replace(/\/$/, '');
 
 export function carpetTileUrl(pubRef: string): string {
@@ -217,7 +218,7 @@ export function buildCarpetCollectorProfile(carpet: PubCarpet): CarpetCollectorP
   const yarnCountLabel = yarnCount > 0 ? `${yarnCount} Yarns` : 'Custom Weave';
 
   return {
-    rarityBadge: '✦ 1 of 1 · UK Exclusive',
+    rarityBadge: '1 of 1 · UK Exclusive',
     chaosLabel,
     yarnCountLabel,
     editionLabel: '1 / 1',

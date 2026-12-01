@@ -171,87 +171,93 @@ export function BuzzBallzTrioIllustration({ className = '' }: { className?: stri
       </g>
 
       {/* Left: Lime ’Rita */}
-      <g transform="translate(54 65) rotate(-19) scale(.96)">
-        <use href="#shifts-bb-shell" fill="url(#shifts-bb-lime)" />
-        <g clipPath="url(#shifts-bb-interior)">
-          <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-lime-shoulder)" />
-          <path d="M-48-24Q0-16 48-24" fill="none" stroke="#073e2d" strokeWidth="1.45" opacity=".53" />
-          <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
-          <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
-          <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#073e2d" opacity=".39" />
-          <use href="#shifts-bb-polish" />
+      <g className="ws-buzz-ball">
+        <g transform="translate(54 65) rotate(-19) scale(.96)">
+          <use href="#shifts-bb-shell" fill="url(#shifts-bb-lime)" />
+          <g clipPath="url(#shifts-bb-interior)">
+            <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-lime-shoulder)" />
+            <path d="M-48-24Q0-16 48-24" fill="none" stroke="#073e2d" strokeWidth="1.45" opacity=".53" />
+            <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
+            <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
+            <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#073e2d" opacity=".39" />
+            <use href="#shifts-bb-polish" />
+          </g>
+          <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
+          <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
+          <use href="#shifts-bb-branding" />
+          <use href="#shifts-bb-pill" />
+          <text
+            fill="#065f33"
+            fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
+            fontSize="6.0"
+            fontWeight="800"
+            letterSpacing="0.3"
+          >
+            <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
+              LIME ’RITA
+            </textPath>
+          </text>
         </g>
-        <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
-        <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
-        <use href="#shifts-bb-branding" />
-        <use href="#shifts-bb-pill" />
-        <text
-          fill="#065f33"
-          fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
-          fontSize="6.0"
-          fontWeight="800"
-          letterSpacing="0.3"
-        >
-          <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
-            LIME ’RITA
-          </textPath>
-        </text>
       </g>
 
       {/* Right: Strawberry ’Rita */}
-      <g transform="translate(198 61) rotate(17) scale(.97)">
-        <use href="#shifts-bb-shell" fill="url(#shifts-bb-strawberry)" />
-        <g clipPath="url(#shifts-bb-interior)">
-          <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-strawberry-shoulder)" />
-          <path d="M-48-24Q0-16 48-24" fill="none" stroke="#6b152e" strokeWidth="1.45" opacity=".53" />
-          <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
-          <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
-          <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#6b152e" opacity=".39" />
-          <use href="#shifts-bb-polish" />
+      <g className="ws-buzz-ball">
+        <g transform="translate(198 61) rotate(17) scale(.97)">
+          <use href="#shifts-bb-shell" fill="url(#shifts-bb-strawberry)" />
+          <g clipPath="url(#shifts-bb-interior)">
+            <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-strawberry-shoulder)" />
+            <path d="M-48-24Q0-16 48-24" fill="none" stroke="#6b152e" strokeWidth="1.45" opacity=".53" />
+            <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
+            <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
+            <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#6b152e" opacity=".39" />
+            <use href="#shifts-bb-polish" />
+          </g>
+          <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
+          <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
+          <use href="#shifts-bb-branding" />
+          <use href="#shifts-bb-pill" />
+          <text
+            fill="#9a1339"
+            fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
+            fontSize="4.6"
+            fontWeight="800"
+            letterSpacing="0.1"
+          >
+            <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
+              STRAWBERRY ’RITA
+            </textPath>
+          </text>
         </g>
-        <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
-        <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
-        <use href="#shifts-bb-branding" />
-        <use href="#shifts-bb-pill" />
-        <text
-          fill="#9a1339"
-          fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
-          fontSize="4.6"
-          fontWeight="800"
-          letterSpacing="0.1"
-        >
-          <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
-            STRAWBERRY ’RITA
-          </textPath>
-        </text>
       </g>
 
       {/* Centre: Blue Berry Cherry Limeade */}
-      <g transform="translate(126 90) rotate(-3) scale(1.105)">
-        <use href="#shifts-bb-shell" fill="url(#shifts-bb-blue)" />
-        <g clipPath="url(#shifts-bb-interior)">
-          <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-blue-shoulder)" />
-          <path d="M-48-24Q0-16 48-24" fill="none" stroke="#122766" strokeWidth="1.45" opacity=".53" />
-          <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
-          <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
-          <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#122766" opacity=".39" />
-          <use href="#shifts-bb-polish" />
+      <g className="ws-buzz-ball">
+        <g transform="translate(126 90) rotate(-3) scale(1.105)">
+          <use href="#shifts-bb-shell" fill="url(#shifts-bb-blue)" />
+          <g clipPath="url(#shifts-bb-interior)">
+            <path d="M-48-45H48V-24Q0-16-48-24Z" fill="url(#shifts-bb-blue-shoulder)" />
+            <path d="M-48-24Q0-16 48-24" fill="none" stroke="#122766" strokeWidth="1.45" opacity=".53" />
+            <path d="M-34-22.1Q-20-20-8-20.1" fill="none" stroke="#efffdf" strokeWidth=".85" opacity=".53" />
+            <path d="M7-32Q19-32 26-34L29-28 20-23Z" fill="#fffde1" opacity=".17" />
+            <path d="M-30-40H30v4.4q-26.4 7-60 0Z" fill="#122766" opacity=".39" />
+            <use href="#shifts-bb-polish" />
+          </g>
+          <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
+          <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
+          <use href="#shifts-bb-branding" />
+          <use href="#shifts-bb-pill" />
+          <text
+            fill="#14328c"
+            fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
+            fontSize="4.0"
+            fontWeight="800"
+            letterSpacing="0.05"
+          >
+            <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
+              BERRY CHERRY LIMEADE
+            </textPath>
+          </text>
         </g>
-        <use href="#shifts-bb-shell" fill="none" stroke="#0b1b14" strokeWidth="2.65" strokeLinejoin="round" />
-        <use href="#shifts-bb-lid" transform="translate(0 -40.6) scale(.98 .77)" />
-        <use href="#shifts-bb-branding" />
-        <use href="#shifts-bb-pill" />
-        <text
-          fill="#14328c"
-          fontFamily="'DM Sans', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
-          fontSize="4.0"
-          fontWeight="800"
-          letterSpacing="0.05"
-        >
-          <textPath href="#shifts-bb-pill-arc" startOffset="50%" textAnchor="middle">
-            BERRY CHERRY LIMEADE
-          </textPath>
-        </text>
       </g>
     </svg>
   );
@@ -370,7 +376,7 @@ export function EspressoMartiniIllustration({ className = '' }: { className?: st
 
       <ellipse cx="87" cy="80" rx="87" ry="77" fill="url(#shifts-em-glow)" />
 
-      <g mask="url(#shifts-em-ghostmask)" strokeLinejoin="round" strokeLinecap="round">
+      <g className="ws-ghost-trail" mask="url(#shifts-em-ghostmask)" strokeLinejoin="round" strokeLinecap="round">
         <path
           d="M36 51 A54 13 0 0 1 144 51 L92.6 109 L92.6 137.9 A28 6.2 0 1 1 87.4 137.9 L87.4 109 Z"
           transform="translate(27 -16.5) rotate(-0.5 90 86)"

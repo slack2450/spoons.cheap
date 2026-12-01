@@ -18,7 +18,6 @@
   background-color: #26342a;
   background-position: center;
   background-repeat: repeat;
-  filter: blur(3px);
   will-change: transform;
 }
 .landing-floor-shadow {
@@ -49,7 +48,6 @@
   height: 260px;
   background-position: center;
   background-repeat: repeat;
-  filter: blur(1px);
 }
 .landing-floor-roll-sheen {
   position: absolute;
@@ -481,6 +479,7 @@
   border-color: rgba(217, 255, 79, 0.55);
   background: #122016f2;
 }
+.wrapped-pick[data-search-active='true'] .landing-actions,
 .landing[data-search-active='true'] .wrapped-pick-footer {
   display: none;
 }
@@ -496,7 +495,11 @@
     min-height: 0;
     flex-shrink: 1;
   }
-  .wrapped-pick .landing-list { max-height: 100%; }
+  .wrapped-pick[data-search-active='true'] .landing-column { flex: 1 1 auto; }
+  .wrapped-pick .landing-list {
+    min-height: 0;
+    max-height: clamp(150px, calc(var(--visual-viewport-height, 100dvh) - 210px - env(safe-area-inset-top)), 320px);
+  }
   .wrapped-pick :is(.landing-receipt-heading, .landing-field, .location-notice) { flex: none; }
   .wrapped-pick-hero {
     max-height: 165px;

@@ -361,11 +361,17 @@ const levelSlope = () => Math.tan(clamp(gRot + devTilt, -0.42, 0.42));
 function stepWave(dt) {
   const slope = levelSlope();
   const K = 85, DAMP = 2.6, C = 5200;
-  for (let i = 0; i < NC; i++) {
-    const l = wh[i ? i - 1 : 0], r = wh[i < NC - 1 ? i + 1 : NC - 1];
-    wv[i] += (-K * (wh[i] - slope * colX[i]) - DAMP * wv[i] + C * (l + r - 2 * wh[i])) * dt;
+  dt = clamp(dt, 0, 0.05);
+  // Short substeps keep the neighbour springs stable on slow frames.
+  const steps = Math.max(1, Math.ceil(dt / 0.004)), h = dt / steps;
+  for (let step = 0; step < steps; step++) {
+    for (let i = 0; i < NC; i++) {
+      const l = wh[i ? i - 1 : 0], r = wh[i < NC - 1 ? i + 1 : NC - 1];
+      const acceleration = -K * (wh[i] - slope * colX[i]) - DAMP * wv[i] + C * (l + r - 2 * wh[i]);
+      wv[i] = clamp(wv[i] + acceleration * h, -400, 400);
+    }
+    for (let i = 0; i < NC; i++) wh[i] = clamp(wh[i] + wv[i] * h, -30, 30);
   }
-  for (let i = 0; i < NC; i++) wh[i] = clamp(wh[i] + wv[i] * dt, -30, 30);
 }
 const kick = (amount, sign = (Math.random() < .5 ? -1 : 1)) => { for (let i = 0; i < NC; i++) wv[i] += sign * amount * colX[i] / XM; };
 

@@ -44,7 +44,7 @@ export const TIER_INFO: Record<PubTier, TierInfo> = {
 };
 
 export function formatSignedGBP(delta: number | null | undefined): string {
-  if (typeof delta !== 'number' || !Number.isFinite(delta)) return '—';
+  if (typeof delta !== 'number' || !Number.isFinite(delta)) return 'N/A';
   if (Math.abs(delta) < 0.005) return '£0';
   const sign = delta > 0 ? '+' : '-';
   const abs = Math.abs(delta);
@@ -53,7 +53,7 @@ export function formatSignedGBP(delta: number | null | undefined): string {
 }
 
 export function formatGBP(value: number | null | undefined): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 'N/A';
   return `£${value.toFixed(2)}`;
 }
 
@@ -63,7 +63,7 @@ export function formatDistance(meters: number): string {
 }
 
 export function formatSignedPct(pct: number | null | undefined): string {
-  if (typeof pct !== 'number' || !Number.isFinite(pct)) return '—';
+  if (typeof pct !== 'number' || !Number.isFinite(pct)) return 'N/A';
   if (Math.abs(pct) < 0.05) return '0%';
   return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
 }
@@ -116,6 +116,10 @@ function haversineAngle(lat1: number, lng1: number, lat2: number, lng2: number):
   return 2 * Math.asin(Math.sqrt(a));
 }
 
+export function distanceMiles(lat1: number, lng1: number, lat2: number, lng2: number) {
+  return EARTH_RADIUS_MILES * haversineAngle(lat1, lng1, lat2, lng2);
+}
+
 export type RoadTripEstimate = {
   dest: WrappedPub;
   roadMiles: number;
@@ -134,19 +138,11 @@ export function computeRoadTrip(
   cheapestPub: WrappedPub,
 ): RoadTripEstimate | null {
   if (cheapestPub.lat === null || cheapestPub.lng === null) return null;
-  const straightMiles = EARTH_RADIUS_MILES * haversineAngle(fromLat, fromLng, cheapestPub.lat, cheapestPub.lng);
+  const straightMiles = distanceMiles(fromLat, fromLng, cheapestPub.lat, cheapestPub.lng);
   const alreadyThere = currentPub.ref === cheapestPub.ref || straightMiles < 3;
 
   const roadMiles = alreadyThere ? 0 : Math.max(1, Math.round(straightMiles * 1.24));
   const driveMinutes = alreadyThere ? 0 : Math.max(5, Math.round((roadMiles / 50) * 60));
-  const hrs = Math.floor(driveMinutes / 60);
-  const mins = driveMinutes % 60;
-  const driveLabel =
-    alreadyThere ? '0 mins' : hrs === 0 ? `${mins} mins` : mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
-
-  // ~18p/mile fuel cost × 2 for the round trip
-  const roundTripFuelGBP = Math.max(1, Math.round(roadMiles * 0.36));
-
   const myCarling = currentPub.drinks.carling ?? currentPub.drinks.peroni;
   const destCarling =
     currentPub.drinks.carling !== undefined ? cheapestPub.drinks.carling : cheapestPub.drinks.peroni;
@@ -155,17 +151,26 @@ export function computeRoadTrip(
       ? Math.max(0, Number((myCarling - destCarling).toFixed(2)))
       : 0;
 
+  return { dest: cheapestPub, alreadyThere, savingPerPint, ...roadTripFigures(roadMiles, driveMinutes, alreadyThere, savingPerPint) };
+}
+
+export function roadTripFigures(roadMiles: number, driveMinutes: number, alreadyThere: boolean, savingPerPint: number) {
+  const hrs = Math.floor(driveMinutes / 60);
+  const mins = driveMinutes % 60;
+  const driveLabel =
+    alreadyThere ? '0 mins' : hrs === 0 ? `${mins} mins` : mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+
+  // ~18p/mile fuel cost × 2 for the round trip
+  const roundTripFuelGBP = Math.max(1, Math.round(roadMiles * 0.36));
+
   const breakEvenPints = !alreadyThere && savingPerPint >= 0.05 ? Math.ceil(roundTripFuelGBP / savingPerPint) : null;
 
   return {
-    dest: cheapestPub,
     roadMiles,
     driveMinutes,
     driveLabel,
     roundTripFuelGBP,
-    savingPerPint,
     breakEvenPints,
-    alreadyThere,
   };
 }
 
@@ -218,7 +223,10 @@ export function formatRankBadge(pub: WrappedPub): { primary: string; caption: st
     return { primary: `Cheaper than ${pub.cheaperThanPct}%`, caption: 'proper bargain' };
   }
   if (pub.tiedCount >= 20) {
-    return { primary: 'Normal', caption: `cheaper than ${pub.cheaperThanPct}% of pubs` };
+    if (pub.cheaperThanPct === 0) {
+      return { primary: `Top ${Math.max(1, 100 - pub.pricierThanPct)}%`, caption: 'priciest UK Spoons' };
+    }
+    return { primary: `Beat ${pub.cheaperThanPct}%`, caption: 'of UK Spoons on price' };
   }
   const fromTop = pub.strictlyPricier + 1;
   if (fromTop <= 25) {

@@ -327,6 +327,8 @@ def main() -> None:
         type=Path,
         default=Path(__file__).resolve().parent.parent / "public" / "wrapped-2026.json",
     )
+    parser.add_argument("--menus-dir", type=Path, default=Path(__file__).resolve().parent.parent / "public" / "wrapped-menus")
+    parser.add_argument("--menus-only", action="store_true", help="Write only per-pub menu files")
     args = parser.parse_args()
 
     venues_raw = json.loads(args.venues.read_text(encoding="utf-8"))
@@ -712,9 +714,9 @@ def main() -> None:
     # Rarest drinks across all ranked GB pubs (grouped by normalized drink name + data/drink-aliases.json)
     drink_pub_sets: dict[str, set[str]] = defaultdict(set)
     drink_disp: dict[str, str] = {}
-    pub_drink_keys: dict[str, set[str]] = defaultdict(set)
+    servings: dict[str, dict[str, tuple[float, float]]] = defaultdict(dict)
     ranked_set = set(ranked_vids)
-    for (vid, pid) in now26:
+    for (vid, pid), (_, price, units) in now26.items():
         if vid not in ranked_set:
             continue
         nm = pname(pid)
@@ -728,7 +730,23 @@ def main() -> None:
             prev = drink_disp.get(lo)
             if prev is None or (" - " in prev and " - " not in nm):
                 drink_disp[lo] = nm
-        pub_drink_keys[vid].add(lo)
+        previous = servings[vid].get(lo)
+        if previous is None or price < previous[0] or (price == previous[0] and units > previous[1]):
+            servings[vid][lo] = (price, units)
+
+    args.menus_dir.mkdir(parents=True, exist_ok=True)
+    for vid in ranked_vids:
+        rows = [
+            [drink_disp[k], len(drink_pub_sets[k]), round(price, 2), round(units, 2), round(price / units, 2)]
+            for k, (price, units) in servings[vid].items()
+        ]
+        rows.sort(key=lambda row: (row[1], row[0]))
+        (args.menus_dir / f"{vid}.json").write_text(
+            json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8"
+        )
+    print(f"Wrote {total_pubs} menus to {args.menus_dir}")
+    if args.menus_only:
+        return
 
     exclusive_drink_count = sum(1 for vs in drink_pub_sets.values() if len(vs) == 1)
     pub_rarest: dict[str, dict] = {}
@@ -737,7 +755,7 @@ def main() -> None:
     pub_exclusive_names: dict[str, list[str]] = defaultdict(list)
 
     for vid in ranked_vids:
-        keys = pub_drink_keys.get(vid, set())
+        keys = servings[vid].keys()
         if not keys:
             continue
         scored = sorted(((len(drink_pub_sets[k]), drink_disp[k], k) for k in keys), key=lambda x: (x[0], x[1]))
@@ -1173,6 +1191,7 @@ def main() -> None:
             "tierCounts": dict(tier_counts),
         },
         "roundSummary": round_summary,
+        "drinkPubCounts": {k: len(vs) for k, vs in sorted(drink_pub_sets.items())},
         "iconicDrinks": iconic_drinks,
         "newDrinks": new_drinks[:12],
         "goneDrinks": gone_drinks[:10],

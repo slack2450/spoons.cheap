@@ -2,22 +2,11 @@ import { pubTownLabel } from '../helpers';
 import type { WrappedPub } from '../types';
 import type { SlideKind } from './types';
 
-/** Story chrome sits on both light and dark slides, so its colours flip with the theme. */
-function chromeClasses(isLight: boolean) {
-  return {
-    barBg: isLight ? 'bg-black/15' : 'bg-white/20',
-    barFill: isLight ? 'bg-[#0b1b14]' : 'bg-white',
-    chromeText: isLight ? 'text-[#0b1b14]' : 'text-white',
-    chromeMuted: isLight ? 'text-[#0b1b14]/65' : 'text-white/65',
-  };
-}
-
 /** Segmented progress bar, pub title, Split the G button and "Change pub". */
 export function StoryHeader({
   pub,
   slides,
   activeIndex,
-  isLight,
   onGoTo,
   onOpenSplitTheG,
   onChangePub,
@@ -25,15 +14,12 @@ export function StoryHeader({
   pub: WrappedPub;
   slides: SlideKind[];
   activeIndex: number;
-  isLight: boolean;
   onGoTo: (index: number) => void;
   onOpenSplitTheG: () => void;
   onChangePub: () => void;
 }) {
-  const { barBg, barFill, chromeText, chromeMuted } = chromeClasses(isLight);
-
   return (
-    <div className="relative z-20 px-4 pt-[calc(env(safe-area-inset-top)+18px)] sm:px-5 sm:pt-5">
+    <div className="ws-header">
       <div className="flex gap-1">
         {slides.map((kind, idx) => (
           <button
@@ -41,23 +27,18 @@ export function StoryHeader({
             type="button"
             aria-label={`Go to slide ${idx + 1}`}
             onClick={() => onGoTo(idx)}
-            className="flex-1 cursor-pointer py-1 focus-visible:outline-none"
+            aria-current={idx === activeIndex ? 'step' : undefined}
+            className="ws-progress"
           >
-            <div className={`h-[3px] overflow-hidden rounded-full ${barBg}`}>
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  idx <= activeIndex ? `w-full ${barFill}` : 'w-0'
-                }`}
-              />
-            </div>
+            <span data-filled={idx <= activeIndex} aria-hidden="true" />
           </button>
         ))}
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-3">
+      <div className="mt-1 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className={`truncate text-xs font-bold ${chromeText}`}>{pub.name}</div>
-          <div className={`truncate text-[11px] font-medium ${chromeMuted}`}>
+          <div className="text-xs font-bold">{pub.name}</div>
+          <div className="text-[11px] font-medium opacity-80">
             {pubTownLabel(pub)}
           </div>
         </div>
@@ -67,22 +48,14 @@ export function StoryHeader({
             onClick={onOpenSplitTheG}
             aria-label="Split the G Easter egg"
             title="Split the G (or shake your phone!)"
-            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-xs transition ${
-              isLight
-                ? 'bg-black/10 hover:bg-black/18'
-                : 'bg-white/14 hover:bg-white/24'
-            }`}
+            className="ws-pill ws-glass"
           >
-            🍺
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="m4.5 3 1.9 14h7.2l1.9-14zM5.2 7.4c3-1.7 6.5 1.3 9.6-.4" /></svg>
           </button>
           <button
             type="button"
             onClick={onChangePub}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              isLight
-                ? 'bg-black/10 text-[#0b1b14] hover:bg-black/18'
-                : 'bg-white/14 text-white hover:bg-white/24'
-            }`}
+            className="ws-pill"
           >
             Change pub
           </button>
@@ -96,23 +69,19 @@ export function StoryHeader({
 export function StoryFooter({
   activeIndex,
   totalSlides,
-  isLight,
   onGoTo,
 }: {
   activeIndex: number;
   totalSlides: number;
-  isLight: boolean;
   onGoTo: (index: number) => void;
 }) {
-  const { chromeText, chromeMuted } = chromeClasses(isLight);
-
   return (
-    <div className="relative z-20 flex items-center justify-between px-6 pb-[max(18px,env(safe-area-inset-bottom))] text-xs font-semibold sm:pb-5">
+    <div className="ws-footer">
       <button
         type="button"
         disabled={activeIndex === 0}
         onClick={() => onGoTo(activeIndex - 1)}
-        className={`cursor-pointer transition disabled:opacity-0 ${chromeMuted} hover:opacity-100`}
+        className="disabled:invisible opacity-80"
       >
         ← Back
       </button>
@@ -121,7 +90,7 @@ export function StoryFooter({
         <button
           type="button"
           onClick={() => onGoTo(activeIndex + 1)}
-          className={`cursor-pointer font-bold transition ${chromeText}`}
+          className="font-bold"
         >
           Tap to continue →
         </button>
@@ -129,7 +98,7 @@ export function StoryFooter({
         <button
           type="button"
           onClick={() => onGoTo(0)}
-          className={`cursor-pointer font-bold transition ${chromeMuted} hover:text-lime`}
+          className="font-bold"
         >
           Replay ↺
         </button>

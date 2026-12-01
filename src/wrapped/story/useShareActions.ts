@@ -1,11 +1,12 @@
+import { pubProps, track } from '../../lib/analytics';
 import { useEffect, useState } from 'react';
 import { exportCarpetWallpaperBlob, exportShareCardBlob } from '../shareCardCanvas';
 import type { IconicDrink, WrappedDataset, WrappedPub } from '../types';
-import { buildReceiptText, buildShareCaption, pubSlug, wrappedPubUrl } from './shareText';
+import { pubSlug, wrappedPubUrl } from './shareText';
 import type { ShareBackground } from './types';
 
 /** How long the "Copied ✓" confirmation stays on a button. */
-const COPIED_FLASH_MS = 2400;
+const ACTION_FLASH_MS = 2400;
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -16,6 +17,16 @@ function downloadBlob(blob: Blob, filename: string) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+function useActionFeedback(pubRef: string) {
+  const [notice, setNotice] = useState<{ ref: string; text: string } | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), ACTION_FLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  return [notice?.ref === pubRef ? notice.text : '', (text: string) => setNotice({ ref: pubRef, text })] as const;
 }
 
 /**
@@ -36,13 +47,14 @@ export function useShareActions({
 }) {
   const [downloading, setDownloading] = useState(false);
   const [downloadingWallpaper, setDownloadingWallpaper] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedReceipt, setCopiedReceipt] = useState(false);
+  const [linkFeedback, flashLink] = useActionFeedback(pub.ref);
+  const [sharing, setSharing] = useState(false);
+  const [shareFeedback, flashShare] = useActionFeedback(pub.ref);
+  const [pngFeedback, flashPng] = useActionFeedback(pub.ref);
 
-  useEffect(() => {
-    setCopiedLink(false);
-    setCopiedReceipt(false);
-  }, [pub.ref, pub.carpet]);
+  function report(method: 'native' | 'save_image' | 'copy_link' | 'wallpaper', outcome: 'success' | 'cancelled' | 'failed' | 'fallback_download') {
+    track('wrapped_share', { ...pubProps(pub), background, method, outcome });
+  }
 
   function renderShareCard() {
     return exportShareCardBlob(pub, drink, data.meta, {
@@ -55,7 +67,14 @@ export function useShareActions({
     setDownloading(true);
     try {
       const blob = await renderShareCard();
-      if (blob) downloadBlob(blob, `spoons-wrapped-2026-${pubSlug(pub.name)}.png`);
+      if (!blob) {
+        report('save_image', 'failed'); flashPng('Try download again');
+        return;
+      }
+      downloadBlob(blob, `spoons-wrapped-2026-${pubSlug(pub.name)}.png`);
+      report('save_image', 'success'); flashPng('PNG saved ✓');
+    } catch {
+      report('save_image', 'failed'); flashPng('Try download again');
     } finally {
       setDownloading(false);
     }
@@ -67,6 +86,9 @@ export function useShareActions({
     try {
       const blob = await exportCarpetWallpaperBlob(pub);
       if (blob) downloadBlob(blob, `spoons-carpet-${pubSlug(pub.name)}.png`);
+      report('wallpaper', blob ? 'success' : 'failed');
+    } catch {
+      report('wallpaper', 'failed');
     } finally {
       setDownloadingWallpaper(false);
     }
@@ -74,62 +96,49 @@ export function useShareActions({
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(wrappedPubUrl(window.location.origin, pub.ref));
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), COPIED_FLASH_MS);
+      await navigator.clipboard.writeText(wrappedPubUrl(window.location.origin, pub.ref) + '?utm_source=share');
+      report('copy_link', 'success'); flashLink('Copied ✓');
     } catch {
-      setCopiedLink(false);
+      report('copy_link', 'failed'); flashLink('Try again');
     }
   }
 
-  async function copyReceipt() {
-    const shareUrl = wrappedPubUrl(window.location.origin, pub.ref);
-    try {
-      await navigator.clipboard.writeText(buildReceiptText(pub, data.meta.pubCount, shareUrl));
-      setCopiedReceipt(true);
-      window.setTimeout(() => setCopiedReceipt(false), COPIED_FLASH_MS);
-    } catch {
-      setCopiedReceipt(false);
-    }
-  }
-
-  /** Native share sheet with the card image where supported, falling back to text, then to copy-link. */
-  async function shareNatively() {
-    const url = wrappedPubUrl(window.location.origin, pub.ref);
-    const title = `${pub.name} · Spoons Wrapped 2026`;
-    const text = buildShareCaption(pub, data.meta.pubCount);
-
+  async function shareToStory() {
+    setSharing(true);
     try {
       const blob = await renderShareCard();
-      if (blob && navigator.canShare) {
-        const file = new File([blob], 'spoons-wrapped-2026.png', { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ title, text, url, files: [file] });
-          return;
-        }
-      }
-      if (navigator.share) {
-        await navigator.share({ title, text, url });
+      if (!blob) {
+        report('native', 'failed'); flashShare('Try again');
         return;
       }
-    } catch {
-      // Share sheet dismissed or failed: nothing more to do.
-      return;
+      const filename = `spoons-wrapped-2026-${pubSlug(pub.name)}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `${pub.name} · Spoons Wrapped 2026` });
+        report('native', 'success'); flashShare('Shared ✓');
+      } else {
+        downloadBlob(blob, filename);
+        report('native', 'fallback_download'); flashShare('PNG saved ✓');
+      }
+    } catch (error) {
+      report('native', error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed');
+      if (!(error instanceof Error && error.name === 'AbortError')) flashShare('Try again');
+    } finally {
+      setSharing(false);
     }
-
-    await copyLink();
   }
 
   return {
     downloading,
     downloadingWallpaper,
-    copiedLink,
-    copiedReceipt,
+    linkFeedback,
+    sharing,
+    shareFeedback,
+    pngFeedback,
     downloadStoryPng,
     downloadWallpaper,
     copyLink,
-    copyReceipt,
-    shareNatively,
+    shareToStory,
   };
 }
 

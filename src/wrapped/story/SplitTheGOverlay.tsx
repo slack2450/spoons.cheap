@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { useStoryReducedMotion } from './motion';
 import type { WrappedPub } from '../types';
 import { buildSplitTheGUrl } from './splitTheG';
 
@@ -15,14 +16,15 @@ export function SplitTheGOverlay({
   pub: WrappedPub;
   onClose: () => void;
 }) {
+  const reduced = useStoryReducedMotion();
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: reduced ? 0 : 0.2 }}
           onClick={(e) => {
             e.stopPropagation();
             if (e.target === e.currentTarget) onClose();
@@ -30,10 +32,10 @@ export function SplitTheGOverlay({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#060f0b]/88 backdrop-blur-md sm:p-6"
         >
           <motion.div
-            initial={{ y: 24, scale: 0.96, opacity: 0 }}
+            initial={reduced ? false : { y: 24, scale: 0.96, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 20, scale: 0.96, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
             className="relative h-[100dvh] w-full overflow-hidden bg-[#120d0a] sm:h-[min(820px,92dvh)] sm:max-w-[430px] sm:rounded-[2.25rem] sm:border sm:border-white/20 sm:shadow-[0_32px_100px_rgba(0,0,0,0.75)]"
           >

@@ -14,6 +14,7 @@ describe('buildSlideList', () => {
       'bang',
       'nationwide',
       'shifts',
+      'charity',
       'share',
     ]);
   });
@@ -38,8 +39,14 @@ describe('buildSlideList', () => {
       'roadtrip',
       'nationwide',
       'shifts',
+      'charity',
       'share',
     ]);
+  });
+
+  it('keeps the road atlas at slide eleven when the pub has no walking comparison', () => {
+    const pub = makePub({ noCarpet: true, rarest: { name: 'Odd Ale', pubs: 1, others: [] } });
+    expect(buildSlideList(pub, true)[10]).toBe('roadtrip');
   });
 
   it('shows the carpet slide for confirmed carpet-free pubs too', () => {

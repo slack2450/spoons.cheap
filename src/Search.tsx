@@ -1,3 +1,4 @@
+import { track } from './lib/analytics';
 import {
   Combobox,
   ComboboxInput,
@@ -15,7 +16,7 @@ type SearchProps = {
   options: Venue[];
   loading: boolean;
   value: Venue | null;
-  onChange: (pub: Venue | null) => void;
+  onChange: (pub: Venue | null, via: 'nearest' | 'search') => void;
   onOpen?: () => void;
   onClose?: () => void;
 };
@@ -43,8 +44,9 @@ export function Search({ location, options, loading, value, onChange, onOpen, on
 
   async function showNearest() {
     if (location.coords) input.current?.focus();
-    const granted = await location.requestLocation();
-    if (granted && !location.coords) input.current?.focus();
+    const result = await location.requestLocation();
+    track('location_requested', { surface: 'home', result });
+    if (result === 'granted' && !location.coords) input.current?.focus();
   }
 
   const filteredOptions = useMemo(() => {
@@ -60,7 +62,7 @@ export function Search({ location, options, loading, value, onChange, onOpen, on
       immediate
       nullable
       value={value}
-      onChange={onChange}
+      onChange={(selected: Venue | null) => onChange(selected, !query.trim() && location.coords ? 'nearest' : 'search')}
       onClose={() => {
         setQuery('');
         setKeyboardNavigation(false);

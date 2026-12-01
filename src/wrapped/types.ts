@@ -245,6 +245,7 @@ export type WrappedMeta = {
 export type WrappedDataset = {
   meta: WrappedMeta;
   roundSummary: RoundSummary | null;
+  drinkPubCounts?: Record<string, number>;
   iconicDrinks: IconicDrink[];
   newDrinks: MenuShiftDrink[];
   goneDrinks: MenuShiftDrink[];

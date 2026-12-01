@@ -1,3 +1,4 @@
+import { pubProps, track, trackPageview } from './lib/analytics';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Venue } from './api/types';
@@ -40,10 +41,12 @@ function DrinkFinderLayout({ landing, children }: { landing: boolean; children: 
 function App() {
   const [pub, setPub] = useState<Venue | null>(null);
   const [wrappedRoute, setWrappedRoute] = useState(() => parseWrappedRoute(window.location.pathname));
-  const { venues: pubs, error: pubsError, loading: pubsLoading, retry: retryPubs } = useVenues();
+  const { venues: pubs, error: pubsError, loading: pubsLoading, retry: retryPubs } = useVenues(!wrappedRoute.active);
 
   useEffect(() => {
+    trackPageview(window.location.pathname);
     function handlePopState() {
+      trackPageview(window.location.pathname);
       setWrappedRoute(parseWrappedRoute(window.location.pathname));
     }
     window.addEventListener('popstate', handlePopState);
@@ -58,7 +61,9 @@ function App() {
     const nextPath = pubRef ? `/wrapped/${pubRef}` : '/wrapped';
     if (window.location.pathname !== nextPath) {
       window.history.pushState(null, '', nextPath);
+      trackPageview(nextPath);
     }
+    track('wrapped_cta_clicked', { source: pubRef ? 'pub_header' : 'home_ticket' });
     setWrappedRoute({ active: true, pubRef: pubRef ?? null });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -73,6 +78,7 @@ function App() {
   const exitWrapped = useCallback(() => {
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
+      trackPageview('/');
     }
     setWrappedRoute({ active: false, pubRef: null });
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -109,7 +115,10 @@ function App() {
           loading={pubsLoading}
           error={pubsError}
           onRetry={retryPubs}
-          onSelect={setPub}
+          onSelect={(selected, via) => {
+            if (selected) track('pub_selected', { ...pubProps(selected), via });
+            setPub(selected);
+          }}
           onOpenWrapped={() => openWrapped(null)}
         />
       )}

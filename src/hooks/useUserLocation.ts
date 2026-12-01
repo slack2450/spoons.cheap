@@ -32,7 +32,7 @@ export function useUserLocation() {
   const [error, setError] = useState<string | null>(null);
   const current = useRef(position);
   const version = useRef(0);
-  const pending = useRef<Promise<boolean> | null>(null);
+  const pending = useRef<Promise<'granted' | 'denied' | 'unavailable'> | null>(null);
 
   const remember = useCallback((next: Position | null) => {
     current.current = next;
@@ -42,12 +42,12 @@ export function useUserLocation() {
 
   const locate = useCallback((refresh: boolean) => {
     if (pending.current) return pending.current;
-    if (!refresh && current.current && fresh(current.current.timestamp)) return Promise.resolve(true);
+    if (!refresh && current.current && fresh(current.current.timestamp)) return Promise.resolve('granted' as const);
     if (!('geolocation' in navigator) || !navigator.geolocation) {
       remember(null);
       setStatus('unavailable');
       setError('Location unavailable in this browser. Search by pub name instead.');
-      return Promise.resolve(false);
+      return Promise.resolve('unavailable' as const);
     }
     const id = ++version.current;
     setError(null);
@@ -55,17 +55,17 @@ export function useUserLocation() {
     const result = new Promise<GeolocationPosition>((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000, maximumAge });
     }).then(({ coords, timestamp }) => {
-      if (id !== version.current) return false;
+      if (id !== version.current) return 'unavailable' as const;
       remember({ coords: { latitude: coords.latitude, longitude: coords.longitude }, timestamp });
       setStatus('granted');
-      return true;
+      return 'granted' as const;
     }).catch(cause => {
-      if (id !== version.current) return false;
+      if (id !== version.current) return 'unavailable' as const;
       const denied = cause?.code === 1;
       remember(null);
       setStatus(denied ? 'denied' : 'unavailable');
       setError(denied ? blocked : 'Location unavailable. Try again, or search by pub name.');
-      return false;
+      return denied ? 'denied' as const : 'unavailable' as const;
     }).finally(() => {
       if (id === version.current) pending.current = null;
     });

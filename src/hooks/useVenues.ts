@@ -26,27 +26,30 @@ export function beginVenueLoad(loader: VenueLoader, handlers: VenueLoadHandlers)
   return () => controller.abort();
 }
 
-export function useVenues() {
+export function useVenues(enabled = true) {
   const [venues, setVenues] = useState<Venue[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => beginVenueLoad(loadVenues, {
-    onStart: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (loadedVenues) => {
-      setVenues(loadedVenues);
-      setLoading(false);
-    },
-    onError: (loadError) => {
-      console.error('Failed to load pubs', loadError);
-      setError('We could not load the pub list. Please try again shortly.');
-      setLoading(false);
-    },
-  }), [attempt]);
+  useEffect(() => {
+    if (!enabled) return;
+    return beginVenueLoad(loadVenues, {
+      onStart: () => {
+        setLoading(true);
+        setError(null);
+      },
+      onSuccess: (loadedVenues) => {
+        setVenues(loadedVenues);
+        setLoading(false);
+      },
+      onError: (loadError) => {
+        console.error('Failed to load pubs', loadError);
+        setError('We could not load the pub list. Please try again shortly.');
+        setLoading(false);
+      },
+    });
+  }, [attempt, enabled]);
 
   const retry = useCallback(() => setAttempt((current) => current + 1), []);
 

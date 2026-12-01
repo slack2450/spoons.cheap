@@ -1,3 +1,5 @@
+import type { Entry } from '../lib/analytics';
+import { track } from '../lib/analytics';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Brand } from '../components/Brand';
@@ -12,7 +14,8 @@ import { NationalReport } from './NationalReport';
 import { PubBattle } from './PubBattle';
 import { UkPriceMap } from './UkPriceMap';
 import { WrappedStory } from './WrappedStory';
-import bootInnCarpet from './boot-inn-carpet.svg';
+import { LandingCarpetCard, LandingCarpetFloor } from '../components/LandingCarpet';
+import { useLandingCarpet } from '../components/useLandingCarpet';
 import { pickDefaultDrinkKey, pubTownLabel } from './helpers';
 import type { WrappedDataset, WrappedPub } from './types';
 
@@ -44,13 +47,11 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
   const [searchActive, setSearchActive] = useState(false);
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
 
+  const [entry, setEntry] = useState<Entry>('deep_link');
+  const carpet = useLandingCarpet('wrapped_picker');
   const location = useUserLocation();
   useLandingViewport(mode === 'pick');
   const inputRef = useRef<HTMLInputElement>(null);
-  const userCoords = useMemo(
-    () => (location.coords ? { lat: location.coords.latitude, lng: location.coords.longitude } : null),
-    [location.coords],
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -81,7 +82,8 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
     };
   }, [initialPubRef]);
 
-  function openStoryFor(pub: WrappedPub) {
+  function openStoryFor(pub: WrappedPub, entry: Entry = 'explore') {
+    setEntry(entry);
     setSelectedPub(pub);
     setDrinkKey((prev) => pickDefaultDrinkKey(pub, prev));
     onPubChange?.(pub.ref);
@@ -92,7 +94,7 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
   function selectByRef(ref: string) {
     if (!data) return;
     const found = data.pubs.find((p) => p.ref === ref);
-    if (found) openStoryFor(found);
+    if (found) openStoryFor(found, 'walk_slide');
   }
 
   function backToPicker() {
@@ -103,8 +105,9 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
 
   async function showNearest() {
     if (location.coords) inputRef.current?.focus();
-    const granted = await location.requestLocation();
-    if (granted && !location.coords) inputRef.current?.focus();
+    const result = await location.requestLocation();
+    track('location_requested', { surface: 'wrapped_picker', result });
+    if (result === 'granted' && !location.coords) inputRef.current?.focus();
   }
 
   const rankedPubs = useMemo(() => {
@@ -152,13 +155,15 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
   if (mode === 'story' && data && selectedPub) {
     return (
       <WrappedStory
+        key={selectedPub.ref}
+        entry={entry}
         pub={selectedPub}
         data={data}
         drinkKey={drinkKey}
-        userCoords={userCoords}
         onSelectPubRef={selectByRef}
         onChangePub={backToPicker}
         onOpenExplore={() => {
+          track('wrapped_explore_opened', { source: 'share_slide' });
           setMode('explore');
           window.scrollTo({ top: 0, behavior: 'auto' });
         }}
@@ -172,12 +177,7 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
 
     return (
       <section className="landing wrapped-pick" data-search-active={searchActive}>
-        <div aria-hidden="true" className="landing-floor">
-          <div
-            className="landing-floor-surface"
-            style={{ backgroundImage: `url("${bootInnCarpet}")`, backgroundSize: '210px 210px' }}
-          />
-        </div>
+        <LandingCarpetFloor {...carpet} />
         <div className="landing-shade" aria-hidden="true" />
         <ChristmasAmbience />
 
@@ -232,7 +232,7 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
                 nullable
                 value={null}
                 onChange={(p: WrappedPub | null) => {
-                  if (p) openStoryFor(p);
+                  if (p) openStoryFor(p, !query.trim() && location.coords ? 'picker_nearest' : 'picker_search');
                 }}
                 onClose={() => {
                   setQuery('');
@@ -328,13 +328,16 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
               </Combobox>
             )}
           </div>
+          <div className="landing-actions">
+            <LandingCarpetCard {...carpet} />
+          </div>
         </div>
 
         <footer className="wrapped-pick-footer">
           {data && (
             <button
               type="button"
-              onClick={() => setMode('explore')}
+              onClick={() => { track('wrapped_explore_opened', { source: 'picker' }); setMode('explore'); }}
               className="wrapped-pick-explore"
             >
               Explore UK Map, City Rivalries &amp; Spoons Battle →
@@ -363,7 +366,7 @@ export function WrappedPage({ initialPubRef, onExit, onPubChange }: WrappedPageP
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setMode(selectedPub ? 'story' : 'pick')}
+            onClick={() => { setEntry('explore'); setMode(selectedPub ? 'story' : 'pick'); }}
             className="cursor-pointer rounded-full bg-lime px-4 py-2 text-xs font-bold text-forest transition hover:brightness-105"
           >
             {selectedPub ? `← ${selectedPub.name} Story` : '← Start Wrapped Story'}

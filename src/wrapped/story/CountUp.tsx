@@ -1,41 +1,41 @@
 import { useEffect, useState } from 'react';
+import { useStoryReducedMotion } from './motion';
 
-/** Animates a number from 0 up to `value` on mount (and whenever `value` changes). */
+/** Reserve the final figure's space and expose it immediately to screen readers. */
 export function CountUp({
-  value,
-  decimals = 0,
-  prefix = '',
-  suffix = '',
+  value, from = 0, decimals = 0, prefix = '', suffix = '', delay = 0,
 }: {
   value: number;
+  from?: number;
   decimals?: number;
   prefix?: string;
   suffix?: string;
+  delay?: number;
 }) {
-  const [display, setDisplay] = useState(0);
+  const reduced = useStoryReducedMotion();
+  const [display, setDisplay] = useState(from);
 
   useEffect(() => {
-    const start = performance.now();
-    const duration = 540;
-    let raf = 0;
-
+    if (reduced || from === value) return;
+    let frame = 0;
+    const start = performance.now() + delay;
     function tick(now: number) {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(value * eased);
-      if (t < 1) raf = requestAnimationFrame(tick);
+      const t = Math.max(0, Math.min(1, (now - start) / 650));
+      setDisplay(value + (from - value) * (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(tick);
     }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [from, value, delay, reduced]);
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-
-  const formatted = decimals > 0 ? display.toFixed(decimals) : Math.round(display).toString();
+  const format = (n: number) => prefix + n.toFixed(decimals) + suffix;
+  const final = format(value);
   return (
-    <>
-      {prefix}
-      {formatted}
-      {suffix}
-    </>
+    <span className="ws-counter">
+      <span className="sr-only">{final}</span>
+      <span className="ws-digits" aria-hidden="true" data-final={final}>
+        <span>{reduced || from === value ? final : format(display)}</span>
+      </span>
+    </span>
   );
 }

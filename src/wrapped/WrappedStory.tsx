@@ -1,13 +1,18 @@
+import { pubProps, track, trackOnce, type Entry } from '../lib/analytics';
+import './wrapped-story.css';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { computeRoadTrip, pickDefaultDrinkKey } from './helpers';
+import { prefetchRoadTripRoutes, resolveRoadTrip } from './story/roadTripRoutes';
+import { PintPourOverlay } from './story/PintPourOverlay';
 import { SplitTheGOverlay } from './story/SplitTheGOverlay';
 import { StoryBackdrop } from './story/StoryBackdrop';
 import { StoryFooter, StoryHeader } from './story/StoryChrome';
-import { STORY_EASE } from './story/motion';
+import { TICKET_SPRING, useStoryReducedMotion } from './story/motion';
 import { buildSlideList, themeForSlide } from './story/slideDeck';
 import { BangSlide } from './story/slides/BangSlide';
 import { CarpetSlide, NoCarpetSlide } from './story/slides/CarpetSlide';
+import { CharitySlide } from './story/slides/CharitySlide';
 import { CheapSlide } from './story/slides/CheapSlide';
 import { CostSlide } from './story/slides/CostSlide';
 import { CoverSlide } from './story/slides/CoverSlide';
@@ -42,30 +47,39 @@ const TAP_BACK_ZONE = 0.3;
 export function WrappedStory({
   pub,
   data,
+  entry,
   drinkKey,
-  userCoords,
   onSelectPubRef,
   onChangePub,
   onOpenExplore,
 }: {
   pub: WrappedPub;
   data: WrappedDataset;
+  entry: Entry;
   drinkKey: string;
-  userCoords?: LatLng | null;
   onSelectPubRef: (ref: string) => void;
   onChangePub: () => void;
   onOpenExplore: () => void;
 }) {
-  const cheapestPub = data.pubs.find((p) => p.rank === 1) ?? data.pubs[0];
+  const [run] = useState(() => ({ id: crypto.randomUUID(), started: Date.now() }));
+  const reduced = useStoryReducedMotion();
+  const [atlas, setAtlas] = useState<Awaited<ReturnType<typeof prefetchRoadTripRoutes>>>(null);
+  useEffect(() => {
+    let active = true;
+    void prefetchRoadTripRoutes().then(routes => { if (active) setAtlas(routes); });
+    return () => { active = false; };
+  }, []);
+  const bourtree = data.pubs.find((p) => p.ref === '6327');
   // The road trip starts from the visitor's GPS fix when we have one, otherwise from the pub itself.
   const origin: LatLng | null =
-    userCoords ?? (pub.lat !== null && pub.lng !== null ? { lat: pub.lat, lng: pub.lng } : null);
-  const roadTrip = origin && cheapestPub ? computeRoadTrip(origin.lat, origin.lng, pub, cheapestPub) : null;
+    pub.lat !== null && pub.lng !== null ? { lat: pub.lat, lng: pub.lng } : null;
+  const roadTrip = origin && bourtree ? computeRoadTrip(origin.lat, origin.lng, pub, bourtree) : null;
 
   const slides = buildSlideList(pub, roadTrip !== null);
   const totalSlides = slides.length;
 
   const [slide, setSlide] = useState(0);
+  const [pour, setPour] = useState<{ started: number; target: number } | null>(null);
   const [direction, setDirection] = useState(1);
   // Per-slide UI state is kept here (not in the slides) so it survives navigating away and back.
   const [bargainTab, setBargainTab] = useState<BargainTab>('u2');
@@ -74,10 +88,20 @@ export function WrappedStory({
   const [shareBg, setShareBg] = useState<ShareBackground>(() => (pub.carpet ? 'carpet' : 'classic'));
   const touchStartX = useRef<number | null>(null);
 
-  const { open: splitGOpen, openFromTap: openSplitTheG, close: closeSplitTheG } = useSplitTheG();
+  const { open: splitGOpen, openFromTap: openSplitTheG, close: closeSplitTheG } = useSplitTheG(run.id);
 
   const safeSlide = Math.min(slide, totalSlides - 1);
   const currentKind = slides[safeSlide];
+  useEffect(() => {
+    if (pour) return;
+    const common = { run_id: run.id, ...pubProps(pub) };
+    trackOnce(run.id, 'wrapped_story_started', { ...common, entry, slide_count: totalSlides });
+    trackOnce(run.id + ':' + currentKind, 'wrapped_slide_viewed', { ...common, slide_kind: currentKind, slide_index: safeSlide + 1, slide_count: totalSlides });
+    if (currentKind === 'share') trackOnce(run.id + ':completed', 'wrapped_story_completed', { ...common, duration_s: (Date.now() - run.started) / 1000 });
+  }, [currentKind, entry, pour, pub, run, safeSlide, totalSlides]);
+  function interaction(control: string, value: string | boolean) {
+    track('wrapped_interaction', { run_id: run.id, slide_kind: currentKind, control, value });
+  }
   const theme = themeForSlide(currentKind, pub);
   useDocumentThemeColors(theme.topHex, theme.bottomHex);
 
@@ -86,6 +110,7 @@ export function WrappedStory({
 
   // The story stays mounted when the pub changes (e.g. via the walk slide), so start it over.
   useEffect(() => {
+    setPour(null);
     setSlide(0);
     setDirection(1);
     setBargainTab('u2');
@@ -100,37 +125,59 @@ export function WrappedStory({
     }
   }, [currentKind, inspectingCarpet]);
 
+  const revealTarget = useCallback(() => {
+    if (pour) setSlide(pour.target);
+  }, [pour]);
+  const finishPour = useCallback(() => {
+    revealTarget();
+    setPour(null);
+  }, [revealTarget]);
+
+  useEffect(() => {
+    if (reduced && pour) finishPour();
+  }, [reduced, pour, finishPour]);
+
+  const goTo = useCallback((next: number, allowPour = true) => {
+    if (pour) { finishPour(); return; }
+    const target = Math.max(0, Math.min(totalSlides - 1, next));
+    if (allowPour && currentKind === 'vibe' && target === safeSlide + 1 && !reduced) {
+      setDirection(0);
+      setPour({ started: performance.now(), target });
+      return;
+    }
+    setDirection(target >= safeSlide ? 1 : -1);
+    setSlide(target);
+  }, [pour, finishPour, totalSlides, currentKind, safeSlide, reduced]);
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
+      if (document.querySelector('dialog.ws-menu-deck[open]')) return;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      if (pour) {
+        e.preventDefault();
+        finishPour();
         return;
       }
       if (e.key === 'Escape' && splitGOpen) {
         closeSplitTheG();
         return;
       }
-      if (splitGOpen) return;
+      if (splitGOpen || (e.key === ' ' && target?.closest('button, a'))) return;
       if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
-        setDirection(1);
-        setSlide((s) => Math.min(totalSlides - 1, s + 1));
+        goTo(safeSlide + 1);
       } else if (e.key === 'ArrowLeft') {
-        setDirection(-1);
-        setSlide((s) => Math.max(0, s - 1));
+        goTo(safeSlide - 1);
       } else if (e.key === 'Escape') {
         onChangePub();
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeSplitTheG, onChangePub, splitGOpen, totalSlides]);
-
-  function goTo(next: number) {
-    const clamped = Math.max(0, Math.min(totalSlides - 1, next));
-    setDirection(clamped >= safeSlide ? 1 : -1);
-    setSlide(clamped);
-  }
+  }, [closeSplitTheG, onChangePub, splitGOpen, goTo, safeSlide, pour, finishPour]);
 
   function handleStageClick(e: React.MouseEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest('button, a, input')) return;
@@ -138,7 +185,6 @@ export function WrappedStory({
       setInspectingCarpet(false);
       return;
     }
-    if (safeSlide === totalSlides - 1) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;
     if (relX < TAP_BACK_ZONE) goTo(safeSlide - 1);
@@ -155,6 +201,7 @@ export function WrappedStory({
     const dx = endX - touchStartX.current;
     touchStartX.current = null;
     if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+    if (e.cancelable) e.preventDefault();
     if (dx < 0) goTo(safeSlide + 1);
     else goTo(safeSlide - 1);
   }
@@ -166,7 +213,7 @@ export function WrappedStory({
       case 'verdict':
         return <VerdictSlide pub={pub} meta={data.meta} />;
       case 'vibe':
-        return <VibeSlide pub={pub} />;
+        return <VibeSlide pub={pub} started={pour?.started ?? null} />;
       case 'carpet':
         if (pub.carpet) {
           return (
@@ -174,7 +221,7 @@ export function WrappedStory({
               pubRef={pub.ref}
               carpet={pub.carpet}
               inspecting={inspectingCarpet}
-              onInspectingChange={setInspectingCarpet}
+              onInspectingChange={value => { if (value !== inspectingCarpet) interaction('carpet_inspect', value); setInspectingCarpet(value); }}
               downloadingWallpaper={shareActions.downloadingWallpaper}
               onDownloadWallpaper={shareActions.downloadWallpaper}
             />
@@ -182,7 +229,7 @@ export function WrappedStory({
         }
         return pub.noCarpet ? <NoCarpetSlide pub={pub} meta={data.meta} /> : null;
       case 'cheap':
-        return <CheapSlide pub={pub} tab={bargainTab} onTabChange={setBargainTab} />;
+        return <CheapSlide pub={pub} meta={data.meta} tab={bargainTab} onTabChange={value => { if (value !== bargainTab) interaction('bargain_tab', value); setBargainTab(value); }} />;
       case 'cost':
         return <CostSlide pub={pub} meta={data.meta} />;
       case 'receipt':
@@ -194,19 +241,21 @@ export function WrappedStory({
           />
         );
       case 'bang':
-        return <BangSlide pub={pub} category={bangCat} onCategoryChange={setBangCat} />;
+        return <BangSlide pub={pub} category={bangCat} onCategoryChange={value => { if (value !== bangCat) interaction('bang_category', value); setBangCat(value); }} />;
       case 'rarest':
-        return pub.rarest ? <RarestSlide pub={pub} rarest={pub.rarest} totalPubs={data.meta.pubCount} /> : null;
+        return pub.rarest ? <RarestSlide runId={run.id} drinkPubCounts={data.drinkPubCounts} iconicDrinks={data.iconicDrinks} pub={pub} rarest={pub.rarest} totalPubs={data.meta.pubCount} /> : null;
       case 'walk':
         return <WalkSlide pub={pub} onSelectPubRef={onSelectPubRef} />;
       case 'roadtrip':
         return roadTrip && origin ? (
-          <RoadTripSlide pub={pub} roadTrip={roadTrip} origin={origin} fromGps={Boolean(userCoords)} />
+          <RoadTripSlide onMathsOpen={() => interaction('beer_mat_maths', true)} pub={pub} roadTrip={resolveRoadTrip(pub, origin, false, data.pubs, roadTrip, atlas)} origin={origin} fromGps={false} />
         ) : null;
       case 'nationwide':
         return <NationwideSlide meta={data.meta} />;
       case 'shifts':
         return <ShiftsSlide />;
+      case 'charity':
+        return <CharitySlide pub={pub} />;
       case 'share':
         return (
           <ShareSlide
@@ -228,16 +277,20 @@ export function WrappedStory({
       {/* Ambient blurred glow on desktop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 hidden opacity-35 blur-[120px] transition-colors duration-500 sm:block"
+        className="pointer-events-none fixed inset-0 hidden opacity-35 blur-[120px] transition-colors duration-500 motion-reduce:transition-none sm:block"
         style={{ background: `radial-gradient(circle at 50% 45%, ${theme.ambient}, transparent 65%)` }}
       />
 
       {/* Story frame: full-bleed on mobile, a 9:16 card on desktop */}
       <div
+        onClickCapture={pour ? (e) => { e.stopPropagation(); finishPour(); } : undefined}
         onClick={handleStageClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`relative z-10 flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-gradient-to-b transition-colors duration-500 select-none sm:h-[min(820px,92dvh)] sm:min-h-0 sm:max-w-[430px] sm:rounded-[2.25rem] sm:border sm:border-white/15 sm:shadow-[0_32px_100px_rgba(0,0,0,0.65)] ${theme.bg}`}
+        data-slide={currentKind}
+        data-admiring={currentKind === 'carpet' && inspectingCarpet || undefined}
+        data-light={theme.isLight || undefined}
+        className={`wrapped-frame bg-gradient-to-br ${theme.bg}`}
       >
         <StoryBackdrop
           kind={currentKind}
@@ -250,28 +303,32 @@ export function WrappedStory({
           pub={pub}
           slides={slides}
           activeIndex={safeSlide}
-          isLight={Boolean(theme.isLight)}
-          onGoTo={goTo}
+          onGoTo={(index) => goTo(index, false)}
           onOpenSplitTheG={openSplitTheG}
           onChangePub={onChangePub}
         />
 
-        <div className="relative z-10 flex flex-1 flex-col justify-center px-6 py-5 sm:px-8">
-          <AnimatePresence mode="wait" initial={false}>
+        <div className="ws-stage">
+          <AnimatePresence mode="wait" initial={false} custom={currentKind === 'receipt' ? 0 : direction}>
             <motion.div
               key={`${pub.ref}-${currentKind}`}
-              initial={{ opacity: 0, x: direction * 26, scale: 0.985 }}
+              custom={direction}
+              variants={{
+                leave: (dir: number) => ({ opacity: 0, x: reduced ? 0 : -dir * 25, transition: { duration: reduced || dir === 0 ? 0 : 0.09 } }),
+              }}
+              initial={reduced || direction === 0 ? false : { opacity: 0.5, x: direction * 44, scale: 0.986 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -direction * 26, scale: 0.985 }}
-              transition={{ duration: 0.24, ease: STORY_EASE }}
-              className="w-full"
+              exit="leave"
+              transition={reduced ? { duration: 0 } : { ...TICKET_SPRING, opacity: { duration: 0.12 } }}
+              className="ws-content"
             >
               {renderSlide()}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <StoryFooter activeIndex={safeSlide} totalSlides={totalSlides} isLight={Boolean(theme.isLight)} onGoTo={goTo} />
+        {pour && <PintPourOverlay started={pour.started} onCovered={revealTarget} onDone={finishPour} />}
+        <StoryFooter activeIndex={safeSlide} totalSlides={totalSlides} onGoTo={goTo} />
       </div>
 
       <SplitTheGOverlay open={splitGOpen} pub={pub} onClose={closeSplitTheG} />

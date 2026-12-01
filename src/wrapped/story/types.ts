@@ -13,6 +13,7 @@ export type SlideKind =
   | 'nationwide'
   | 'shifts'
   | 'walk'
+  | 'charity'
   | 'share';
 
 export type SlideTheme = {

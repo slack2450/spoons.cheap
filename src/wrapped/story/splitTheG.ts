@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { track } from '../../lib/analytics';
+import { useRef, useCallback, useEffect, useState } from 'react';
 import { carpetTileUrl, floorTileUrl } from '../carpetHelpers';
 import type { WrappedPub } from '../types';
 
@@ -65,9 +66,22 @@ export function buildSplitTheGUrl(pub: Pick<WrappedPub, 'ref' | 'name' | 'town' 
  * Open/close state for the Split the G overlay. It opens from the header button or by shaking
  * the phone, and closes itself when the game posts `close-split-g`.
  */
-export function useSplitTheG() {
+export function useSplitTheG(runId: string) {
   const [open, setOpen] = useState(false);
 
+  const session = useRef<{ trigger: 'button' | 'shake'; started: number } | null>(null);
+  const show = useCallback((trigger: 'button' | 'shake') => {
+    if (session.current) return;
+    session.current = { trigger, started: Date.now() };
+    track('split_g_opened', { run_id: runId, trigger });
+    setOpen(true);
+  }, [runId]);
+  const close = useCallback(() => {
+    if (!session.current) return;
+    track('split_g_closed', { run_id: runId, trigger: session.current.trigger, duration_s: (Date.now() - session.current.started) / 1000 });
+    session.current = null;
+    setOpen(false);
+  }, [runId]);
   useEffect(() => {
     let lastShake = 0;
     function onMotion(e: DeviceMotionEvent) {
@@ -76,12 +90,12 @@ export function useSplitTheG() {
       const mag = Math.hypot(acc.x ?? 0, acc.y ?? 0, acc.z ?? 0);
       if (mag > SHAKE_THRESHOLD && performance.now() - lastShake > SHAKE_COOLDOWN_MS) {
         lastShake = performance.now();
-        setOpen(true);
+        show('shake');
       }
     }
     function onMessage(e: MessageEvent) {
       if (e.data && typeof e.data === 'object' && e.data.type === 'close-split-g') {
-        setOpen(false);
+        close();
       }
     }
     window.addEventListener('devicemotion', onMotion);
@@ -90,7 +104,7 @@ export function useSplitTheG() {
       window.removeEventListener('devicemotion', onMotion);
       window.removeEventListener('message', onMessage);
     };
-  }, []);
+  }, [close, show]);
 
   /** Call from a tap handler: iOS Safari only grants motion access inside a user gesture. */
   const openFromTap = useCallback(() => {
@@ -98,10 +112,10 @@ export function useSplitTheG() {
     if (dme && typeof dme.requestPermission === 'function') {
       dme.requestPermission().catch(() => {});
     }
-    setOpen(true);
-  }, []);
+    show('button');
+  }, [show]);
 
-  const close = useCallback(() => setOpen(false), []);
+
 
   return { open, openFromTap, close };
 }

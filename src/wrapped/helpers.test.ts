@@ -15,7 +15,7 @@ import { makePub } from './testFixtures';
 describe('wrapped helpers', () => {
   it('formats money, distances, and signed percentages', () => {
     expect(formatGBP(3.99)).toBe('£3.99');
-    expect(formatGBP(null)).toBe('—');
+    expect(formatGBP(null)).toBe('N/A');
     expect(formatDistance(525)).toBe('530m');
     expect(formatDistance(1439)).toBe('1.4km');
     expect(formatSignedPct(17)).toBe('+17.0%');
@@ -46,7 +46,11 @@ describe('wrapped helpers', () => {
 
     const national = makePub();
     expect(describeRankHeadline(national, 776)).toBe('Classic Spoons prices, cheaper than 42% of pubs');
-    expect(formatRankBadge(national).primary).toBe('Normal');
+    expect(formatRankBadge(national)).toEqual({ primary: 'Beat 42%', caption: 'of UK Spoons on price' });
+    expect(formatRankBadge(makePub({ tiedCount: 20, cheaperThanPct: 0, pricierThanPct: 97 }))).toEqual({
+      primary: 'Top 3%',
+      caption: 'priciest UK Spoons',
+    });
 
     const gatwick = makePub({
       tier: 'airport',
